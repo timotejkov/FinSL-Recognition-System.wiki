@@ -330,7 +330,7 @@ Sign models are trained on existing FinSL resources: the public CFinSL narrative
 
 | Resource | Content | Access and licence | Use in v1.0 |
 | --- | --- | --- | --- |
-| CFinSL part 1, University of Jyväskylä ([Salonen et al., 2020](https://www.sign-lang.uni-hamburg.de/lrec/pub/20004.pdf)) | 21 signers recorded in 2014, about 14 hours: narratives (about 5 hours; retellings of comic strips, film clips and picture books) and conversations (about 9 hours). Over 107,000 tokens with ID-glosses linked to Signbank; gloss codes mark fingerspelling, pointing, depicting signs, gestures and numerals | Narratives: public, CC BY-NC-SA 4.0. Conversations: individual access rights for research, with a research plan approved by the university; the user becomes a data controller ([terms](https://www.kielipankki.fi/?p=30565)) | Narratives: main training source. Conversations: not used (Q3) |
+| CFinSL part 1, University of Jyväskylä ([Salonen et al., 2020](https://www.sign-lang.uni-hamburg.de/lrec/pub/20004.pdf)) | 21 signers recorded in 2014, about 14 hours: narratives (about 5 hours; retellings of comic strips, film clips and picture books) and conversations (about 9 hours). Over 107,000 tokens with ID-glosses linked to Signbank; gloss codes mark fingerspelling, pointing, depicting signs, gestures and numerals | Narratives: public, CC BY-NC-SA 4.0. Conversations: individual access rights for research, with a research plan approved by the university; the user becomes a data controller ([terms](https://www.kielipankki.fi/?p=30565)) | Narratives: main training source. Conversations: not used (Q2) |
 | CFinSL part 2 ([Language Bank of Finland, 2024](https://www.kielipankki.fi/news/new-resource-cfinsl-p2-and-license-updates)) | 12 further signers; narratives and conversations | Narratives public, conversations restricted, as in part 1 | Narratives, after the audit confirms their annotation |
 | [Suomen Signbank](https://signbank.csc.fi/) | About 3,000 signs with citation video, ID-gloss and Finnish and Swedish equivalents ([compendium](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/finnishsignbank.html)) | Public, CC BY-NC-SA 4.0 | Class IDs and equivalents; one citation clip per sign for training |
 | [Suvi dictionary](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/suvi.html), Finnish Association of the Deaf | About 1,200 signs with citation videos and example sentences | No licence stated; permission required | Citation clips for training, if permitted |
@@ -345,7 +345,7 @@ The narratives' share of the 107,000 tokens is not published; by duration it is 
 | Google Isolated Sign Language Recognition (Kaggle), from [PopSign ASL](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html) | 250 ASL signs from 47 signers, distributed as MediaPipe landmarks | Pretraining the isolated-sign model |
 | [ASL Citizen](https://arxiv.org/abs/2304.05934v2) | 83,399 videos of 2,731 ASL signs from 52 signers | Pretraining the isolated-sign model; the source used in the Icelandic study |
 
-The licence of each dataset shall allow release of weights trained on it (Q4). Landmark files produced with an earlier MediaPipe version shall be mapped to the landmark subset of FR-PRE-03 (section 9.3).
+The licence of each dataset shall allow release of weights trained on it (Q3). Landmark files produced with an earlier MediaPipe version shall be mapped to the landmark subset of FR-PRE-03 (section 9.3).
 
 ### 8.3 Building the training set
 
@@ -468,7 +468,7 @@ for result in rec.stream(camera=0):    # or rec.recognize_video("clip.mp4")
     print(result.task, result.status, result.candidates[:5])
 ```
 
-The package name is a placeholder (Q7).
+The package name is a placeholder (Q6).
 
 ### 10.3 Result schema (version 1)
 
@@ -541,7 +541,7 @@ The largest risks are that corpus data does not transfer to live isolated signs,
 
 | ID | Risk | Likelihood | Impact | Mitigation | Trigger |
 | --- | --- | --- | --- | --- | --- |
-| R1 | All FinSL data is non-commercial, so v1.0 models cannot be used in commercial products | High | High | Release v1.0 weights as non-commercial; ask the University of Jyväskylä and the Finnish Association of the Deaf for commercial terms (Q2) | Before the first model release |
+| R1 | All FinSL data is non-commercial, so v1.0 models cannot be used in commercial products | High | High | Release v1.0 weights as non-commercial; ask the University of Jyväskylä and the Finnish Association of the Deaf for commercial terms (Q1) | Before the first model release |
 | R2 | Models trained on tokens from continuous signing do not recognise isolated signs at a webcam | High | High | Citation clips in training; augmentation of speed, scale and rest frames; the live test set measures the gap | Live top-5 more than 15 points below cross-validation |
 | R3 | The public narratives hold too few lexical signs with enough tokens | Medium | High | S-pot and Suvi data; lower thresholds; smaller vocabulary | Data audit finds fewer than 30 candidates |
 | R4 | Hand landmarks cannot be extracted reliably from corpus video | Medium | High | Landmark-quality check; hand tracking on cropped video | Check below its threshold |
@@ -549,7 +549,7 @@ The largest risks are that corpus data does not transfer to live isolated signs,
 | R6 | Pretraining on ASL helps less than in the Icelandic study | Medium | Medium | Compare with and without pretraining in phase 0; add other sign-language datasets | Gain under 5 points |
 | R7 | The minimum hardware cannot sustain 20 frames per second | Medium | Medium | Lighter backend configuration; raise the minimum hardware | Benchmark below NFR-PERF-02 |
 | R8 | Permission for Suvi or S-pot is refused or slow | Medium | Medium | The plan requires only the public narratives and Signbank | No answer at the M0 gate |
-| R9 | Licences of pretraining datasets do not allow release of trained weights | Medium | Medium | Verify before use (Q4); pretrain only on datasets that allow it | Licence check |
+| R9 | Licences of pretraining datasets do not allow release of trained weights | Medium | Medium | Verify before use (Q3); pretrain only on datasets that allow it | Licence check |
 | R10 | Models are used for purposes they are not suited to, such as replacing an interpreter | Medium | Medium | Model cards state intended use and limits (NFR-PRIV-06); "unknown" below the threshold | Reports of such use |
 | R11 | Corpus data is copied, shared or kept beyond the terms | Low | High | Private storage; manifest entry for every clip; deletion when access ends | Any incident |
 | R12 | MediaPipe changes its API, models or licence | Low | Medium | Pinned versions; backend version declared per model bundle (FR-CAP-05) | New release |
@@ -562,14 +562,13 @@ The largest risks are that corpus data does not transfer to live isolated signs,
 
 | ID | Question | Proposed answer | Needed by |
 | --- | --- | --- | --- |
-| Q1 | May a live test set (at least 3 fluent signers) and letter samples be recorded with the demo application? | Yes. Without the test set, accuracy in the intended use cannot be verified; without letter samples, T1 leaves v1.0 | M0 gate |
-| Q2 | Will the University of Jyväskylä and the Finnish Association of the Deaf allow commercial use of models trained on their data? | Ask; v1.0 is non-commercial either way | Before a commercial model |
-| Q3 | Should restricted CFinSL conversations be applied for? | No. It requires an approved research plan, and release of models trained on it is not covered by the published terms | M0 gate |
-| Q4 | Which pretraining datasets allow release of weights trained on them? | Verify each licence; use only those that do | M0 gate |
-| Q5 | Do the non-commercial and share-alike terms of the training data apply to model weights? | Treat as yes | Before the first model release |
-| Q6 | Is the minimum hardware in section 7.2 the right class for the intended integrations? | Yes, unless the phase 0 benchmark fails | M0 gate |
-| Q7 | Project and package name | A neutral name free of trademarks | M0 gate |
-| Q8 | When do the repository and wiki become public? | With the first model release at the latest | M1 gate |
+| Q1 | Will the University of Jyväskylä and the Finnish Association of the Deaf allow commercial use of models trained on their data? | Ask; v1.0 is non-commercial either way | Before a commercial model |
+| Q2 | Should restricted CFinSL conversations be applied for? | No. It requires an approved research plan, and release of models trained on it is not covered by the published terms | M0 gate |
+| Q3 | Which pretraining datasets allow release of weights trained on them? | Verify each licence; use only those that do | M0 gate |
+| Q4 | Do the non-commercial and share-alike terms of the training data apply to model weights? | Treat as yes | Before the first model release |
+| Q5 | Is the minimum hardware in section 7.2 the right class for the intended integrations? | Yes, unless the phase 0 benchmark fails | M0 gate |
+| Q6 | Project and package name | A neutral name free of trademarks | M0 gate |
+| Q7 | When do the repository and wiki become public? | With the first model release at the latest | M1 gate |
 
 ### Assumptions
 
