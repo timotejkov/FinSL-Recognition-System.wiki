@@ -1,6 +1,6 @@
 # QA Strategy
 
-Version 1.0 · 2026-12-12 · Applies to: FinSL Recognition System, PRD v0.4
+Version 1.0 · 2026-12-12 · Applies to: FinSL Recognition System, PRD v0.5
 
 This strategy defines how the FinSL recognition engine is verified from the first gate (M0) to version 1.0. Each gate has its own test plan; the first is [M0 Test Plan](M0-Test-Plan). Test documentation follows the structure of ISO/IEC/IEEE 29119-3.
 

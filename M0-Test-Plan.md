@@ -1,6 +1,6 @@
 # M0 Test Plan: Foundation gate
 
-Version 1.1 · 2026-12-12 · Gate: M0 Foundation (PRD v0.4, section 12) · Strategy: [QA Strategy](QA-Strategy)
+Version 1.1 · 2026-12-12 · Gate: M0 Foundation (PRD v0.5, section 12) · Strategy: [QA Strategy](QA-Strategy)
 
 ## 1. Scope
 
