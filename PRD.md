@@ -1,6 +1,6 @@
 # FinSL Recognition System — Product Requirements Document
 
-Version 0.2 (reviewed draft) · 2026-12-12 · Product owner: Timotej
+Version 0.3 (rescoped draft) · 2026-12-12 · Product owner: Timotej
 
 ## 0. Document control
 
@@ -9,7 +9,7 @@ This PRD defines version 1.0 of an open-source Finnish Sign Language (FinSL, *su
 | Field | Value |
 | --- | --- |
 | Document | FinSL Recognition System, Product Requirements Document |
-| Version | 0.2 (reviewed draft) |
+| Version | 0.3 (rescoped draft) |
 | Status | Draft for review |
 | Product owner | Timotej |
 | Licence of this document | CC BY 4.0 (proposed) |
@@ -19,7 +19,8 @@ This PRD defines version 1.0 of an open-source Finnish Sign Language (FinSL, *su
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.2 | 2026-12-12 | Seven review rounds (architecture, Deaf users, learners, developers, public-service deployers, researchers and community partners, technical ML and engineering); 16 functional and 13 non-functional requirements added, accuracy targets split into release minimums and targets, safeguards, compliance pack, spikes and review record (section 16) added |
+| 0.3 | 2026-12-12 | Rescoped to the technical core capability, aligned with the reference ASL project; sized for one maintainer; timeline estimates removed; integration-level requirements removed; data plan built on existing corpora instead of new collection (section 16) |
+| 0.2 | 2026-12-12 | Seven stakeholder and technical review rounds |
 | 0.1 | 2026-12-12 | First complete draft |
 
 ### Glossary
@@ -54,102 +55,81 @@ No openly licensed, production-grade recognition system exists for Finnish Sign 
 - Low-resource results are the most relevant evidence. For Icelandic Sign Language, a pose transformer (SPOTER) pretrained on ASL Citizen and fine-tuned on 1,845 Icelandic clips raised top-1 accuracy on a 117-sign task from 23.9% to 47.9% ([Ingimundarson et al., 2026](https://arxiv.org/pdf/2609.25862)). [OpenHands](https://arxiv.org/pdf/2110.05877) showed that self-supervised pose pretraining more than doubled accuracy at 3 samples per class (15.2% to 35.4%).
 - Earlier FinSL-specific recognition work is limited to small prototypes, such as a VGG16 classifier for static alphabet handshapes in a 2024 JAMK thesis ([Van Eynde](https://theseus.fi:443/handle/10024/877716)), which reported no numeric accuracy.
 
-**Problem statement.** Developers of apps, public services and commercial products have no reusable, openly licensed, measurably reliable component that turns FinSL signing captured by an ordinary camera into structured, machine-readable output. Building one requires (1) FinSL data under licences that permit commercial reuse, (2) models that transfer knowledge from high-resource sign languages, (3) an evaluation protocol that measures signer-independent, real-world performance and fairness, and (4) privacy-preserving, embeddable SDKs.
+**Problem statement.** There is no reusable, openly licensed, measurably reliable engine that turns FinSL signing captured by an ordinary camera into structured, machine-readable output. Building one requires (1) training data built from the existing FinSL corpus and dictionaries, (2) models that transfer knowledge from high-resource sign languages, (3) an evaluation protocol that measures signer-independent, real-world performance and fairness, and (4) a stable library interface and portable model files on which apps, public services and commercial products can later be built.
 
 ## 2. Goals and non-goals
 
-Version 1.0 delivers signer-independent recognition of FinSL fingerspelling and a curated vocabulary of isolated signs, on-device, through open SDKs; continuous recognition and translation follow as later phases.
+Version 1.0 delivers the technical core: a reusable recognition engine for FinSL fingerspelling and a curated vocabulary of isolated signs, with trained models, training and evaluation pipelines and a demo application. Integration into apps and services is a later phase.
 
 ### Product goals
 
 | ID | Goal | Measured by |
 | --- | --- | --- |
 | G1 | Recognise the full FinSL manual alphabet, including Å, Ä, Ö and movement letters, and fingerspelled words | Character error rate (section 11) |
-| G2 | Recognise at least 500 isolated FinSL signs chosen for public-service, health and everyday domains | Signer-independent top-1 and top-5 accuracy |
-| G3 | Run in real time on mid-range phones and laptops without sending video to a server | p95 latency, frame rate, model size |
-| G4 | Be embeddable by third parties through stable, documented Web, Android, iOS and Python SDKs and a self-hostable service | SDK coverage, API stability, integration time |
-| G5 | Be reliable and fair across signers, cameras, lighting and demographic groups | Subgroup accuracy gap, calibration, abstention quality |
-| G6 | Be fully open: code, model weights, evaluation sets and documentation, with licences that permit commercial use | Licence audit passes for every released artefact |
+| G2 | Recognise at least 100 isolated FinSL signs in v1.0 (the CFinSL signs with enough examples), growing as data allows | Signer-independent top-1 and top-5 accuracy |
+| G3 | Run in real time on consumer hardware: a laptop webcam on CPU, and exported models small enough for phones | Latency, frame rate, model size |
+| G4 | Be embeddable: a Python library with a stable API, and portable model files (ONNX, TFLite) with a documented preprocessing specification so that platform SDKs can be built later | API stability, export parity |
+| G5 | Be reliable across signers, cameras and lighting | Per-signer accuracy, calibration, abstention quality |
+| G6 | Be open: code under Apache 2.0; model weights, evaluation tools and documentation released under the terms their training data allows | Licence audit passes for every released artefact |
 | G7 | Be reproducible: every published number can be regenerated from tagged code, data manifests and seeds | Reproduction by an independent party |
-| G8 | Be co-designed with and governed together with the Deaf community | Community advisory participation at each gate |
 
 ### Non-goals for version 1.0
 
-- **Full FinSL-to-Finnish translation.** SLT of free conversation is an open research problem even for high-resource languages; v1.0 outputs signs and spelled words, not fluent Finnish sentences.
-- **Replacing human interpreters.** The system shall not be marketed or deployed as a substitute for qualified FinSL interpreters in legal, medical, emergency or other high-stakes settings, and project communication shall not call it a "translator".
-- **Sign generation or avatars.** Producing FinSL from text is a separate product.
-- **Finland-Swedish Sign Language.** FinSSL has very few signers and is excluded from v1.0; the data model shall still allow it as a separate language code later.
-- **Tactile and protactile signing.** Signing used by deafblind people is not captured by a camera in the same way and is out of scope; this limitation is stated in every model card.
-- **Identifying or profiling people.** The system shall not identify signers, infer emotion, or infer protected characteristics.
-- **Medical or diagnostic use.** The system is not intended as a medical device and shall not be used to assess hearing, language development or cognition.
-- **Specialised hardware.** No depth cameras, gloves or sensors; an ordinary RGB camera is the only required input.
-- **Owning end-user apps.** The project ships reference demos, not commercial consumer apps; those are built by integrators.
+- **Application and service integration.** User interfaces, fallback flows, interpreter routing, accessibility conformance of end-user products and deployment compliance belong to the products built on the engine, not to the engine.
+- **Platform SDKs and inference services.** Web, Android and iOS SDKs and a hosted or self-hosted service are planned for the v2.0 integration phase; v1.0 guarantees exportable models and the specification needed to build them.
+- **New data collection campaigns.** v1.0 is trained on existing corpora and dictionaries (section 8); the demo app's capture mode logs landmarks only for small sanity checks, as in the reference project.
+- **FinSL-to-Finnish translation.** v1.0 outputs signs and spelled words, not Finnish sentences.
+- **Sign generation or avatars.**
+- **Finland-Swedish Sign Language.** Excluded from v1.0; the data model allows it as a separate language code later.
+- **Tactile and protactile signing.** Not captured by a camera in the same way; stated as a limitation in model cards.
+- **Identifying or profiling people.** No signer identification, emotion recognition or inference of protected characteristics.
+- **Specialised hardware.** An ordinary RGB camera is the only required input.
 
-### Guiding principles
+## 3. Users and stakeholders
 
-1. **Deaf-led.** FinSL users hold a majority on the advisory board, which can veto uses of community data and must approve each milestone gate.
-2. **The signer is in control.** Video stays on the device unless the signer chooses otherwise; every contribution can be withdrawn.
-3. **An addition, never a barrier.** Signing input is always offered alongside text and interpreter channels, never as the only way to reach a service.
-4. **Honest about uncertainty.** The system says "not recognised" rather than guessing when confidence is low.
-5. **Open by default.** Code, models, documentation and evaluation methods are public; only signer video is restricted, by consent.
-
-## 3. Users, stakeholders and personas
-
-The system has two direct user groups, Deaf signers who interact with products built on it and developers who integrate it, plus organisations that govern, fund or deploy it.
-
-### Stakeholders
+The engine serves developers and researchers directly. Deaf FinSL signers are the people whose language it models and whose corpus recordings it learns from; they benefit through the products later built on it.
 
 | Stakeholder | Interest | Role in the project |
 | --- | --- | --- |
-| Deaf and hard-of-hearing FinSL users | Accurate, respectful tools; control over their data and image | Primary end users, co-designers, data contributors, advisory board |
-| Finnish Association of the Deaf (Kuurojen Liitto) | Language rights, quality of lexical resources | Community partner, lexicon and Suvi dictionary steward |
-| University of Jyväskylä Sign Language Centre | Corpus linguistics, CFinSL and Suomen Signbank | Data and annotation partner, gloss standard owner |
-| FinSL interpreters and interpreter trainers (e.g. Humak) | Tools that support, not displace, interpreting | Domain experts, evaluators |
-| Learners of FinSL (families of deaf children, students) | Practice and feedback | End users of learning apps |
-| App and product developers | Reliable SDK, clear licence, small models | Integrators |
-| Public-service organisations (Kela, municipalities, wellbeing services counties) | Accessibility obligations, GDPR compliance | Deployers |
-| Researchers | Benchmarks, reproducibility, extensibility | Contributors, users of evaluation suites |
-| Maintainers and funders | Sustainability, impact | Governance |
+| Maintainer (one developer) | A scope one person can build, test and maintain | Builds and maintains everything; product owner |
+| Developers who will integrate recognition (apps, public services, commercial products) | Stable API, small models, clear licence terms | Future users of the library and models |
+| Researchers and ML engineers | Benchmarks, reproducibility, extensibility | Possible contributors and benchmark users |
+| FinSL signers (Deaf, hard of hearing, hearing family members) | Accurate modelling of their language, respectful use of corpus recordings | Their language is modelled; corpus signers' recordings are used under the corpus terms |
+| University of Jyväskylä Sign Language Centre and the Language Bank of Finland | CFinSL corpus and Suomen Signbank | Data owners; grant access and are asked about commercial terms |
+| Finnish Association of the Deaf (Kuurojen Liitto) | Language rights, the Suvi dictionary | Owner of Suvi; asked for permission to use its videos |
 
 ### Personas
 
-**Aino, 34, Deaf, native FinSL signer.** Uses a smartphone daily. Wants to look up an unfamiliar sign she saw by signing it to her phone, and to fill short service forms by fingerspelling names and addresses instead of typing. Rejects tools that record her face to a cloud without clear consent.
+**Sanna, 29, mobile developer.** Wants to prototype FinSL input in an app: needs a library with one call to start recognition, calibrated confidence, a small model file she can convert for mobile, and a clear statement of what the licence allows.
 
-**Mikko, 41, hearing parent of a deaf child.** Learning FinSL in evening classes. Wants an app that tells him whether his handshape and movement for a sign are recognisable, and suggests the right sign when he gets it wrong.
+**Dr. Laine, researcher in sign language technology.** Needs signer-independent benchmarks, baseline models and reproducible training to publish comparable FinSL results and to extend the vocabulary.
 
-**Sanna, 29, mobile developer at a Finnish health-tech company.** Needs an SDK that runs on-device, returns calibrated confidence, works in Finnish and Swedish UIs, has an Apache-style licence, and can be added in a day.
-
-**Jari, 52, accessibility lead at a municipality.** Must meet Web Accessibility Directive and GDPR obligations. Wants a kiosk or web form that lets FinSL users start a service request by signing a topic, with a fallback to a remote interpreter.
-
-**Dr. Laine, researcher in sign language technology.** Needs open signer-independent benchmarks, baseline models and reproducible training to publish comparable results on FinSL.
+**Aino, 34, Deaf, native FinSL signer.** Tries the demo app and checks whether it recognises everyday signs as she produces them. Expects the model card to say honestly whose signing the models learned from and where recognition fails.
 
 ## 4. Use cases and user stories
 
-Six use cases drive v1.0; each maps to the requirements in section 6.
+Seven capability use cases define v1.0; each maps to the requirements in section 6.
 
 | ID | Use case | Primary actor | Recognition tier | Release |
 | --- | --- | --- | --- | --- |
-| UC1 | Sign-to-dictionary lookup: sign once, get ranked matching entries (Suvi / Signbank) | Aino, Mikko | Isolated | v1.0 |
-| UC2 | Fingerspelled text entry for names, addresses and codes into forms | Aino, Jari | Fingerspelling | v1.0 |
-| UC3 | Learning feedback: did the system recognise the sign the learner intended, with confidence and nearest alternatives | Mikko | Isolated | v1.0 |
-| UC4 | Signed command or topic selection in kiosks and service flows (for example choosing "appointment", "prescription", "interpreter") | Aino, Jari | Isolated, small closed vocabulary | v1.0 |
-| UC5 | Developer integration and on-premise deployment | Sanna, Jari | All | v1.0 |
-| UC6 | Benchmarking and research extension | Dr. Laine | All | v1.0 |
-| UC7 | Sign spotting in continuous signing for search and annotation support | Researchers, annotators | Spotting | v2.0 |
-| UC8 | Continuous recognition to gloss sequences, as input to future translation | Researchers | Continuous | v3.0 (research) |
+| UC1 | Recognise fingerspelled text from a live camera or recorded video | Developer | Fingerspelling | v1.0 |
+| UC2 | Recognise an isolated sign and return ranked candidates with confidence | Developer | Isolated | v1.0 |
+| UC3 | Recognise within an app-defined closed vocabulary, returning "unknown" for anything else | Developer | Isolated | v1.0 |
+| UC4 | Try recognition live with a webcam in the demo application (the counterpart of the reference project's app) | Developer, signer | All | v1.0 |
+| UC5 | Export trained models for on-device runtimes and verify that they match the reference implementation | Developer | All | v1.0 |
+| UC6 | Train, fine-tune and evaluate models, including adding signs | Researcher | All | v1.0 |
+| UC7 | Import corpus and dictionary data (CFinSL, Signbank, Suvi) into the training format | Maintainer, researcher | All | v1.0 |
+| UC8 | Spot known signs in continuous signing | Researcher | Spotting | v2.0 |
+| UC9 | Recognise continuous signing as gloss sequences | Researcher | Continuous | v3.0 (research) |
 
 ### User stories
 
-- As a **Deaf user**, I want to sign a word to my phone and see the top five matching dictionary entries as sign videos first, so that I can find a sign or its Finnish equivalent without typing.
-- As a **Deaf user**, I want to fingerspell my surname and see it appear letter by letter with the option to correct it, so that I can fill forms in my own language when I prefer it to typing.
-- As a **Deaf user**, I want a service flow to show me what it understood and let me switch to text or a remote interpreter at any point, so that a recognition error never blocks me.
-- As a **learner**, I want to practise a specific sign and get a score for how close my attempt is, so that I can practise correctly between classes.
-- As a **learner**, I want to know when my sign was not recognised confidently, and which signs it was closest to, so that I can tell similar signs apart.
-- As a **parent of a deaf child**, I want the app to work for adult learners with imperfect signing and never to rate my child's signing, so that it helps me learn without judging my child.
-- As a **service designer**, I want to restrict recognition to the 20 signs relevant to my flow and get an "unknown" result for anything else, so that wrong guesses do not trigger wrong actions.
-- As a **developer**, I want an on-device SDK with one function to start recognition and a typed result stream, so that I can integrate in less than a day.
-- As a **privacy officer**, I want assurance that video never leaves the device unless the user opts in, so that the deployment needs minimal personal-data processing.
-- As a **researcher**, I want a frozen, signer-independent test set with a public leaderboard, so that my results are comparable with others.
+- As a **developer**, I want to pass camera frames to one recogniser object and receive a typed stream of results, so that I can add FinSL recognition to a prototype in a day.
+- As a **developer**, I want to restrict recognition to the signs my app uses and get "unknown" for anything else, so that wrong guesses do not trigger wrong actions.
+- As a **developer**, I want ONNX and TFLite files with a preprocessing specification and test vectors, so that I can run the model on a phone and check that my port is correct.
+- As a **researcher**, I want a frozen, signer-independent test protocol with a published split definition and evaluation script, so that my results are comparable with others.
+- As a **researcher**, I want importers that turn CFinSL annotations into labelled clips, so that I can train on the corpus without cutting video by hand.
+- As a **researcher**, I want to add new signs from a few examples and fine-tune, so that the vocabulary can grow without retraining from scratch.
 
 ## 5. Scope and recognition tiers
 
@@ -157,19 +137,33 @@ The recommended scope is to ship fingerspelling and isolated-sign recognition fi
 
 | Tier | What it recognises | Evidence it is feasible | Main data need | Release |
 | --- | --- | --- | --- | --- |
-| T1 Fingerspelling | FinSL manual alphabet letters (static and with movement) and spelled sequences, decoded to text | ASL fingerspelling solved at scale with CTC/sequence models in Google's Kaggle challenge ([NVIDIA](https://blogs.nvidia.com/blog/2023/10/23/nvidia-life-kaggle-ai-contest-sign-language-recognition)); reference repo shows static letters with a tiny model | About 30 letters × 100+ signers, plus spelled words and names | v1.0 |
-| T2 Isolated signs | One citation-form sign per segment, classified into a closed vocabulary with an "unknown" option | Pose transformers and 1D-CNN hybrids reach 80%+ top-1 on 250-sign ASL sets ([PopSign](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html), [2nd place GISLR](https://github.com/ffs333/2nd_place_GISLR)); transfer works for low-resource SLs ([Icelandic](https://arxiv.org/pdf/2609.25862)) | 20–50 clips per sign from 30+ signers for 500 signs | v1.0 (500), v2.0 (2,000) |
+| T1 Fingerspelling | FinSL manual alphabet letters (static and with movement) and spelled sequences, decoded to text | ASL fingerspelling solved at scale with CTC/sequence models in Google's Kaggle challenge ([NVIDIA](https://blogs.nvidia.com/blog/2023/10/23/nvidia-life-kaggle-ai-contest-sign-language-recognition)); reference repo shows static letters with a tiny model | ASL fingerspelling for pretraining; FinSL fingerspelling segments from CFinSL and alphabet videos from Signbank and Suvi | v1.0 |
+| T2 Isolated signs | One citation-form sign per segment, classified into a closed vocabulary with an "unknown" option | Pose transformers and 1D-CNN hybrids reach 80%+ top-1 on 250-sign ASL sets ([PopSign](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html), [2nd place GISLR](https://github.com/ffs333/2nd_place_GISLR)); transfer works for low-resource SLs ([Icelandic](https://arxiv.org/pdf/2609.25862)) | CFinSL sign tokens (over 107,000 glossed tokens) plus citation videos from Signbank and Suvi | v1.0 (≥ 100), then as data allows |
 | T3 Sign spotting | Known signs located in continuous signing with timestamps | Builds on T2 plus segmentation; CFinSL gloss annotations give natural training data | Gloss-aligned continuous video | v2.0 |
 | T4 Continuous recognition | Gloss sequences from natural signing | Unified pretraining such as [Uni-Sign](https://arxiv.org/pdf/2501.15187v2) reaches about 26–27% WER on Chinese SL with about 2,000 hours of video; FinSL has about 15 hours annotated | Hundreds of hours of annotated FinSL | v3.0 research |
 | T5 Translation to Finnish | Fluent Finnish text | Not production-ready for any SL with conversational quality | Large parallel corpora | Out of scope |
 
 **Linguistic scope.** The model shall cover the manual channel (handshape, orientation, location, movement, two-handedness) and should use non-manual features (mouth, eyebrows, head) available from face landmarks, because many FinSL minimal pairs differ in mouthing or location rather than handshape. Regional and generational variants of a sign shall be stored as variants of one lexeme where Signbank does so.
 
-**Reuse from the reference ASL project.** The capture loop, landmark normalisation, data-collection modes and TFLite export pattern are reused for T1 static letters. Its per-frame dense classifier is replaced by sequence models for movement letters and signs, and its alphabet is redefined for FinSL.
+### 5.1 Scope compared with the reference project
+
+v1.0 stays in the same layer as the reference [ASL-Recognition-System](https://github.com/Muhib-Mehdi/ASL-Recognition-System): camera in, recognition out, with the model, training pipeline, data tooling and a demo app. It goes further only where FinSL or reliability requires it.
+
+| Aspect | Reference ASL project | FinSL v1.0 | Reason for the difference |
+| --- | --- | --- | --- |
+| Input | Webcam through OpenCV | Webcam or video file | Files are needed for training and evaluation |
+| Landmarks | MediaPipe Hands, 21 points per hand | MediaPipe Holistic: hands, upper body and selected face points | FinSL signs use two hands, body locations and mouthing |
+| Model | 3-layer dense network per frame, 26 static letters | Sequence models: CTC fingerspelling (all letters, including movement letters and Å, Ä, Ö) and an isolated-sign classifier for at least 100 signs | Movement and two-handed signs need temporal models |
+| Training | Notebook, about 22,000 self-recorded samples | Reproducible pipeline, ASL pretraining, fine-tuning on CFinSL sign tokens and dictionary videos | Signer-independent accuracy needs many signers; the corpus already has them |
+| Evaluation | Random-split accuracy | Signer-independent benchmark with per-signer and robustness reporting | Random splits overstate accuracy on new users |
+| Output | Label drawn on the video | Python API with a versioned result schema, top-k and "unknown" | Needed for later embedding |
+| Deployment | TFLite file and desktop app | Python package, ONNX and TFLite exports, demo app | Same layer; platform SDKs come later |
+| Data collection | Keypoint logging modes in the app | Same capture mode in the demo app; training data comes from existing corpora | Existing corpora give more signers than one person can record |
+| Licence | MIT | Apache 2.0 code; data and weights per section 7.6 | Patent grant for commercial integrators |
 
 ## 6. Functional requirements
 
-Fifty-two requirements in nine groups define v1.0 behaviour; "M" is Must, "S" Should, "C" Could, "W" Won't for v1.0.
+Forty-seven requirements in seven groups define v1.0 behaviour; "M" is Must, "S" Should, "C" Could, "W" Won't for v1.0.
 
 ### 6.1 Capture and landmark extraction
 
@@ -177,11 +171,11 @@ Fifty-two requirements in nine groups define v1.0 behaviour; "M" is Must, "S" Sh
 | --- | --- | --- | --- |
 | FR-CAP-01 | The system shall accept live camera frames and pre-recorded video (MP4, WebM) as input. | M | All |
 | FR-CAP-02 | The system shall extract per-frame body, hand and face landmarks on-device using a pluggable pose backend; the default backend shall be MediaPipe Holistic Landmarker (33 pose, 478 face, 21 per hand), available for Web, Android, iOS and Python ([docs](https://developers.google.com/edge/mediapipe/solutions/vision/holistic_landmarker)). | M | All |
-| FR-CAP-03 | The system shall report per-frame tracking quality (hands detected, landmark confidence, signer in frame) and expose it to the host app. | M | UC1–UC4 |
+| FR-CAP-03 | The system shall report per-frame tracking quality (hands detected, landmark confidence, signer in frame) and expose it to the caller. | M | UC1–UC4 |
 | FR-CAP-04 | The system shall give real-time guidance when capture conditions are poor (signer too far, hands out of frame, too dark). | S | UC1–UC4 |
 | FR-CAP-05 | The system shall handle left- and right-dominant signers by detecting the dominant hand and normalising, without requiring user configuration. | M | All |
 | FR-CAP-06 | The landmark backend shall be swappable (for example RTMPose, a future MediaPipe release) behind a versioned landmark schema. | S | UC5, UC6 |
-| FR-CAP-07 | Each model bundle shall declare the landmark backend and version it was trained on; the SDK shall refuse or warn on a mismatch, and backend upgrades shall trigger re-extraction and re-evaluation before release. | M | All |
+| FR-CAP-07 | Each model bundle shall declare the landmark backend and version it was trained on; the library shall refuse or warn on a mismatch, and backend upgrades shall trigger re-extraction and re-evaluation before release. | M | All |
 
 ### 6.2 Preprocessing
 
@@ -196,81 +190,66 @@ Fifty-two requirements in nine groups define v1.0 behaviour; "M" is Must, "S" Sh
 
 | ID | Requirement | Priority | Use cases |
 | --- | --- | --- | --- |
-| FR-FS-01 | The system shall recognise every letter of the FinSL manual alphabet, including Å, Ä, Ö and letters that include movement, and digits 0–9. | M | UC2 |
-| FR-FS-02 | The system shall decode continuous fingerspelled sequences to text without requiring pauses between letters. | M | UC2 |
-| FR-FS-03 | The system shall stream partial hypotheses while spelling continues and finalise on a pause or explicit end. | M | UC2 |
-| FR-FS-04 | The decoder should use an optional lexicon or Finnish character language model (names, street names, municipalities) supplied by the host app. | S | UC2 |
-| FR-FS-05 | The user shall be able to correct a letter; the SDK shall expose an edit API so the host app can offer correction. | S | UC2 |
-| FR-FS-06 | Fingerspelling mode shall request at least 30 fps capture and warn when motion blur or frame drops make hand landmarks unreliable, because fast letter transitions are lost at lower rates. | M | UC2 |
+| FR-FS-01 | The system shall recognise every letter of the FinSL manual alphabet, including Å, Ä, Ö and letters that include movement, and digits 0–9. | M | UC1 |
+| FR-FS-02 | The system shall decode continuous fingerspelled sequences to text without requiring pauses between letters. | M | UC1 |
+| FR-FS-03 | The system shall stream partial hypotheses while spelling continues and finalise on a pause or explicit end. | M | UC1 |
+| FR-FS-04 | The decoder should accept an optional lexicon or Finnish character language model (for example names or place names) supplied by the caller. | S | UC1 |
+| FR-FS-05 | The API shall return per-character alternatives and confidences so that a calling app can offer correction. | S | UC1 |
+| FR-FS-06 | Fingerspelling mode shall request at least 30 fps capture and flag segments where motion blur or frame drops make hand landmarks unreliable. | M | UC1 |
 
 ### 6.4 Isolated sign recognition (T2)
 
 | ID | Requirement | Priority | Use cases |
 | --- | --- | --- | --- |
-| FR-ISR-01 | The system shall classify a segmented sign into the v1.0 vocabulary of at least 500 FinSL lexemes, each identified by a stable Suomen Signbank ID where one exists. | M | UC1, UC3, UC4 |
-| FR-ISR-02 | The system shall return a ranked list of at least the top 5 candidates with calibrated probabilities. | M | UC1, UC3 |
-| FR-ISR-03 | The system shall return "unknown" (abstain) when confidence is below a configurable threshold or the sign is out of vocabulary. | M | UC3, UC4 |
-| FR-ISR-04 | The host app shall be able to restrict the active vocabulary to a subset at runtime without retraining. | M | UC4 |
-| FR-ISR-05 | The system shall segment sign boundaries automatically in live use (hands-up / hands-down and motion energy) to the accuracy in NFR-ACC-08, and shall offer a push-to-sign mode, which is the default for kiosks and closed-vocabulary flows. | M | UC1, UC3, UC4 |
-| FR-ISR-06 | Each result shall include Finnish (and where available Swedish) translation equivalents and a link to the dictionary entry. | S | UC1 |
-| FR-ISR-07 | The system should support adding new signs from few examples (few-shot enrolment via embedding similarity) for app-specific vocabulary. | C | UC4 |
-| FR-ISR-08 | Practice mode: given a target sign, the system shall return a match score for the learner's attempt against that sign and the closest confusable signs, rather than a free classification. | S | UC3 |
-| FR-ISR-09 | Parameter-level feedback (handshape, location, movement, orientation) may be offered only after it is validated against ratings by Deaf FinSL teachers; until then learning apps shall show the match score alone, with a note that it is not a teacher's judgement. | C (v2.0) | UC3 |
+| FR-ISR-01 | The system shall classify a segmented sign into the v1.0 vocabulary of at least 100 FinSL lexemes, each identified by a stable Suomen Signbank ID where one exists. | M | UC2, UC3 |
+| FR-ISR-02 | The system shall return a ranked list of at least the top 5 candidates with calibrated probabilities. | M | UC2 |
+| FR-ISR-03 | The system shall return "unknown" (abstain) when confidence is below a configurable threshold or the sign is out of vocabulary. | M | UC2, UC3 |
+| FR-ISR-04 | The caller shall be able to restrict the active vocabulary to a subset at runtime without retraining. | M | UC3 |
+| FR-ISR-05 | The system shall segment sign boundaries automatically in live use (hands-up / hands-down and motion energy) to the accuracy in NFR-ACC-08, and shall also accept externally segmented clips (push-to-sign). | M | UC2, UC3, UC4 |
+| FR-ISR-06 | Each result should carry the lexeme's Finnish (and where available Swedish) equivalents from the vocabulary metadata. | S | UC2 |
+| FR-ISR-07 | The system should support adding new signs from few examples (few-shot enrolment via embedding similarity). | C | UC3, UC6 |
+| FR-ISR-08 | A verification call should score a clip against one given target sign and its closest confusable signs. | C | UC2 |
 
 ### 6.5 Sign spotting and continuous recognition (T3, T4)
 
 | ID | Requirement | Priority | Use cases |
 | --- | --- | --- | --- |
-| FR-CON-01 | The system shall locate known signs in continuous video and return gloss, start and end time and confidence. | W (v2.0) | UC7 |
-| FR-CON-02 | The system shall output gloss sequences from continuous signing. | W (v3.0) | UC8 |
+| FR-CON-01 | The system shall locate known signs in continuous video and return gloss, start and end time and confidence. | W (v2.0) | UC8 |
+| FR-CON-02 | The system shall output gloss sequences from continuous signing. | W (v3.0) | UC9 |
 
 ### 6.6 Output and integration
 
 | ID | Requirement | Priority | Use cases |
 | --- | --- | --- | --- |
-| FR-OUT-01 | All recognisers shall emit results in one versioned JSON schema (section 10) with model version, model licence, timestamps and confidence. | M | UC5 |
-| FR-OUT-02 | The system shall run fully on-device in Web (WASM/WebGPU), Android, iOS and desktop Python. | M | UC5 |
-| FR-OUT-03 | The system shall also run as a self-hostable inference service accepting landmark streams (preferred) or video. | S | UC5 |
-| FR-OUT-04 | The SDK UI components (camera view, overlay, result list) shall be available in Finnish, Swedish and English, and themable. | S | UC5 |
-| FR-OUT-05 | Each SDK shall ship recorded landmark fixtures and a deterministic mock recogniser so that integrators can test their apps in CI without a camera or model. | M | UC5 |
-| FR-OUT-06 | The SDKs shall handle camera permission denial, device rotation, app backgrounding and low-end devices (automatic fallback to a lower frame rate or a hands-and-pose-only landmark mode) with documented, typed states. | M | UC5 |
-| FR-OUT-07 | Models shall be downloadable on demand and cached, with integrity checks, so that apps can stay small at install. | S | UC5 |
-| FR-OUT-08 | Thin wrappers for React Native and Flutter should be provided by the community or the project after v1.0. | C | UC5 |
+| FR-OUT-01 | All recognisers shall emit results in one versioned JSON schema (section 10) with model version, model licence, timestamps and confidence. | M | UC1–UC3 |
+| FR-OUT-02 | A Python package shall provide a streaming API for camera frames and a batch API for video files, running on CPU without any network access. | M | UC1–UC3 |
+| FR-OUT-03 | Each recogniser shall be exported to ONNX and TFLite (LiteRT), with automated parity tests against the reference implementation. | M | UC5 |
+| FR-OUT-04 | A preprocessing and decoding specification with golden test vectors (landmarks in, features and results out) shall be published, so that platform SDKs can be built later without reading the Python source. | M | UC5 |
+| FR-OUT-05 | The package shall ship recorded landmark fixtures and a deterministic mock recogniser for testing integrations without a camera or model. | S | UC1–UC3 |
+| FR-OUT-06 | A demo application shall show the webcam image with landmark overlay, live fingerspelling and isolated-sign results with top-k and confidence, a mode switch and a frame-rate counter, as the reference project's app does. | M | UC4 |
+| FR-OUT-07 | A command-line tool shall recognise video files in batch and write results as JSON Lines. | S | UC6 |
 
 ### 6.7 Data, training and evaluation tooling
 
 | ID | Requirement | Priority | Use cases |
 | --- | --- | --- | --- |
-| FR-DAT-01 | A consent-first data-collection app shall record prompted signs and fingerspelling, store consent records, and let contributors withdraw. | M | UC6 |
-| FR-DAT-02 | Importers shall convert ELAN (.eaf) annotations from CFinSL-style corpora to the training format. | M | UC6 |
-| FR-DAT-03 | Every dataset release shall have a manifest with licence, consent scope, signer IDs (pseudonymous) and split assignment. | M | UC6 |
-| FR-DAT-04 | Every dataset and model release shall receive a persistent identifier (DOI or URN, for example via Zenodo or the Language Bank of Finland) and the repository shall carry a CITATION.cff file. | M | UC6 |
-| FR-DAT-05 | The system should export predictions (spotted signs with times and confidence) as ELAN tiers, so that corpus annotators can use them as draft annotation. | C (v2.0) | UC7 |
-| FR-TRN-01 | Training shall be reproducible from a tagged commit, a data manifest and a config file, on a single 24 GB GPU for the v1.0 fine-tuning stage. | M | UC6 |
+| FR-DAT-01 | Importers shall convert CFinSL ELAN (.eaf) annotations and video into labelled sign and fingerspelling segments, using ID-gloss time spans. | M | UC6, UC7 |
+| FR-DAT-02 | Importers shall fetch Suomen Signbank and, where permitted, Suvi entries (citation video, gloss, Finnish equivalents) and link them by Signbank ID. | M | UC6, UC7 |
+| FR-DAT-03 | A data audit script shall count tokens per gloss and distinct signers per gloss, and propose the v1.0 vocabulary from the thresholds in section 8.4. | M | UC6 |
+| FR-DAT-04 | Every training set shall have a manifest listing source, corpus version, licence, signer IDs as given by the source, and split assignment. | M | UC6 |
+| FR-DAT-05 | Extracted landmarks shall be cached so that each video is processed once; the cache stays private unless the source licence allows sharing. | M | UC6 |
+| FR-DAT-06 | The demo app should include a capture mode that logs labelled landmark sequences, as the reference project's logging modes do, for small sanity-check sets. | S | UC4 |
+| FR-DAT-07 | Predictions (spotted signs with times and confidence) should be exportable as ELAN tiers for use as draft annotation. | C (v2.0) | UC8 |
+| FR-TRN-01 | Training shall be reproducible from a tagged commit, a data manifest and a config file; v1.0 fine-tuning shall fit on a single 24 GB consumer GPU. | M | UC6 |
 | FR-TRN-02 | Training shall support pretraining on other sign languages and fine-tuning on FinSL. | M | UC6 |
-| FR-EVA-01 | An evaluation harness shall compute all section-11 metrics, including per-subgroup results, from one command. | M | UC6 |
-| FR-EVA-02 | Each released model shall ship with a model card stating data, metrics, subgroup results, intended use and limitations. | M | UC5, UC6 |
-| FR-EVA-03 | A public development split (landmarks) and a leaderboard that runs submitted code against the hidden test set shall be available from v1.0. | M | UC6 |
-
-### 6.8 Feedback and improvement
-
-| ID | Requirement | Priority | Use cases |
-| --- | --- | --- | --- |
-| FR-FB-01 | Host apps may let users submit a correction; the SDK shall package it as landmarks only, with explicit per-submission consent. | C | UC1–UC3 |
-| FR-FB-02 | No data shall be collected by default; feedback is opt-in and off by default. | M | All |
-
-### 6.9 User safeguards
-
-| ID | Requirement | Priority | Use cases |
-| --- | --- | --- | --- |
-| FR-SAFE-01 | Every reference flow that uses recognition shall offer an equivalent path by text input and a route to a human interpreter (for example a remote interpreting service); recognition failure shall never dead-end the user. | M | UC2, UC4 |
-| FR-SAFE-02 | Reference UIs shall tell users, in FinSL video and text, that recognition is automatic, what happens to their video, and how to switch it off. | M | All |
-| FR-SAFE-03 | Dictionary and learning results shall present the sign video first and the Finnish or Swedish word second, so that FinSL is the primary language of the result. | S | UC1, UC3 |
-| FR-SAFE-04 | The user shall be able to see and confirm what was recognised before any action is taken on it in a service flow. | M | UC2, UC4 |
+| FR-EVA-01 | An evaluation harness shall compute all section-11 metrics, including per-signer results, from one command. | M | UC6 |
+| FR-EVA-02 | Each released model shall ship with a model card stating data, metrics, per-signer results, intended use and limitations. | M | UC5, UC6 |
+| FR-EVA-03 | The split definition (clip lists and signer IDs) and the evaluation script shall be published, so that anyone with access to the same corpus versions can reproduce the numbers. | M | UC6 |
+| FR-EVA-04 | Releases should be archived under a persistent identifier (for example a Zenodo DOI), and the repository shall carry a CITATION.cff file. | S | UC6 |
 
 ## 7. Non-functional requirements
 
-v1.0 must be accurate for unseen signers, respond within 300 ms on a mid-range phone, keep video on the device by default, and meet WCAG 2.2 AA in all shipped UI.
+v1.0 must be accurate for unseen signers, run in real time on a laptop CPU, process video locally, and respect the licences of the data it was trained on.
 
 ### 7.1 Accuracy and quality
 
@@ -278,105 +257,86 @@ All targets are signer-independent: test signers never appear in training or val
 
 | ID | Requirement | v1.0 release minimum | v1.0 target | Priority |
 | --- | --- | --- | --- | --- |
-| NFR-ACC-01 | Fingerspelling character error rate, frozen test set, names and words with host-supplied lexicon | ≤ 15% CER | ≤ 10% CER | M |
-| NFR-ACC-01b | Fingerspelling CER without lexicon (open vocabulary) | Reported | ≤ 20% CER | S |
-| NFR-ACC-02 | Isolated-sign top-1 accuracy, 500-sign vocabulary | ≥ 65% | ≥ 75% | M |
-| NFR-ACC-03 | Isolated-sign top-5 accuracy, 500-sign vocabulary (dictionary lookup) | ≥ 88% | ≥ 92% | M |
-| NFR-ACC-04 | Closed-vocabulary accuracy, 20-sign service subset with abstention | ≥ 95% precision at ≥ 85% coverage | ≥ 97% precision at ≥ 90% coverage | M |
-| NFR-ACC-05 | Calibration of reported confidence, measured on both the studio and the in-the-wild test sets | ECE ≤ 8% | ECE ≤ 5% | M |
-| NFR-ACC-06 | Out-of-vocabulary rejection | AUROC ≥ 0.85 | AUROC ≥ 0.90 | S |
-| NFR-ACC-07 | In-the-wild degradation (phone cameras, home lighting) versus studio test set | ≤ 12 points top-1 drop | ≤ 8 points top-1 drop | S |
-| NFR-ACC-08 | Automatic sign segmentation in live use (FR-ISR-05): boundary F1 at ±200 ms tolerance | ≥ 0.80 | ≥ 0.90 | M |
+| NFR-ACC-01 | Fingerspelling character error rate on held-out signers, with a caller-supplied lexicon | ≤ 30% CER | ≤ 20% CER | M |
+| NFR-ACC-01b | Fingerspelling CER without lexicon (open vocabulary) | Reported | ≤ 35% CER | S |
+| NFR-ACC-01c | Accuracy on single held letters, as measured in the reference project | ≥ 90% | ≥ 95% | S |
+| NFR-ACC-02 | Isolated-sign top-1 accuracy on held-out corpus signers, v1.0 vocabulary (≥ 100 signs) | ≥ 50% | ≥ 65% | M |
+| NFR-ACC-03 | Isolated-sign top-5 accuracy, same test set | ≥ 80% | ≥ 88% | M |
+| NFR-ACC-04 | Top-1 accuracy on dictionary citation videos (Signbank, Suvi) whose signers are not in training | Reported | ≥ 70% | S |
+| NFR-ACC-05 | Closed-vocabulary accuracy, any 20-sign subset with abstention | ≥ 90% precision at ≥ 80% coverage | ≥ 95% precision at ≥ 85% coverage | S |
+| NFR-ACC-06 | Calibration of reported confidence on the test set | ECE ≤ 10% | ECE ≤ 5% | M |
+| NFR-ACC-07 | Out-of-vocabulary rejection | Reported | AUROC ≥ 0.85 | S |
+| NFR-ACC-08 | Automatic sign segmentation (FR-ISR-05) against CFinSL annotation: boundary F1 at ±200 ms | Reported | ≥ 0.80 | S |
 
-**Why these numbers.** Published signer-independent results bracket the targets. [ASL Citizen](https://arxiv.org/abs/2304.05934v2) reports 63% top-1 over 2,731 signs with about 30 clips per sign; [PopSign](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html) reports 84.2% over 250 signs with about 700 clips per sign; the [Icelandic study](https://arxiv.org/pdf/2609.25862) reaches 47.9% over 117 signs with only a few clips per sign, even with ASL pretraining. v1.0 plans about 60 clips per sign over 500 signs plus pretraining, so 65% is the evidence-based floor and 75% the target. All targets are re-baselined at the M2 gate from measured learning curves; a release below the minimum is not called v1.0.
+**Why these numbers.** Published signer-independent results bracket the targets. [ASL Citizen](https://arxiv.org/abs/2304.05934v2) reports 63% top-1 over 2,731 signs with about 30 clips per sign; [PopSign](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html) reports 84.2% over 250 signs with about 700 clips per sign; the [Icelandic study](https://arxiv.org/pdf/2609.25862) reaches 47.9% over 117 signs with few clips per sign, even with ASL pretraining. v1.0 trains on corpus tokens, which are shorter and more co-articulated than citation forms, from about 20 annotated signers, so 50% top-1 over at least 100 signs is the floor and 65% the target. All targets are re-baselined after the phase 0 data audit and learning curve (section 9.3); a release below the minimum is not called v1.0.
 
 ### 7.2 Performance and footprint
 
 | ID | Requirement | Target | Priority |
 | --- | --- | --- | --- |
-| NFR-PERF-01 | Latency from detected end of a sign to result, p95, on the reference mid-range Android phone (to be named at M0) | ≤ 300 ms | M |
-| NFR-PERF-01b | Latency from the signer lowering their hands to detected end of sign (segmentation delay), p95 | ≤ 400 ms | S |
-| NFR-PERF-02 | Fingerspelling letter display latency, p95 | ≤ 200 ms after letter is formed | M |
-| NFR-PERF-03 | Landmark extraction plus recognition frame rate | ≥ 20 fps on reference phone, ≥ 30 fps on a 2022 laptop CPU | M |
+| NFR-PERF-01 | Latency from detected end of a sign to result, p95, Python package on the reference laptop CPU | ≤ 200 ms | M |
+| NFR-PERF-02 | Fingerspelling letter display latency in the demo app, p95 | ≤ 300 ms after the letter is formed | S |
+| NFR-PERF-03 | Landmark extraction plus recognition frame rate on the reference laptop CPU | ≥ 25 fps | M |
 | NFR-PERF-04 | Recognition model size (excluding landmark backend), quantised | ≤ 20 MB per recogniser | M |
-| NFR-PERF-04b | Total added app size including landmark models and runtime | ≤ 60 MB, with optional on-demand model download | S |
-| NFR-PERF-05 | Peak additional memory | ≤ 300 MB on mobile | S |
-| NFR-PERF-06 | Battery: continuous use for 10 minutes on reference phone | ≤ 5% battery | S |
-| NFR-PERF-07 | Self-hosted service throughput (landmark input) | ≥ 50 concurrent streams per 8-core CPU node | C |
+| NFR-PERF-05 | Latency and frame rate of the exported TFLite model on a mid-range Android phone, with the benchmark harness | Reported | C |
 
-**Latency budget.** On the reference phone, per-frame landmark extraction is the dominant cost and must stay under 50 ms to reach 20 fps; the recogniser runs once per segment within 100 ms; decoding, calibration and result delivery take under 50 ms, leaving margin under the 300 ms target. The M0 benchmark spike (section 9.3) confirms or revises this budget before any target is frozen.
+**Latency budget.** On the reference laptop, per-frame landmark extraction is the dominant cost and must stay under 40 ms to reach 25 fps; the recogniser runs once per segment and, with decoding, must finish within the 200 ms target. The phase 0 benchmark spike (section 9.3) confirms or revises this budget.
 
 ### 7.3 Privacy, data protection and legal
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| NFR-PRIV-01 | Video and images shall be processed on-device by default and never transmitted or stored by the SDK unless the host app explicitly enables it. | M |
-| NFR-PRIV-02 | Where data leaves the device, only landmarks shall be sent by default, and face landmarks shall be reducible to a smaller subset (lips, brows) by configuration. Landmark sequences shall still be treated as personal data, because signing style and body proportions can identify a person. | M |
-| NFR-PRIV-03 | Data collection shall rely on explicit, granular, withdrawable consent under GDPR (Regulation (EU) 2016/679) art. 6(1)(a), with art. 9 safeguards applied as if video of signers were special-category data, because recordings can reveal health-related information (deafness). | M |
-| NFR-PRIV-04 | A Data Protection Impact Assessment (GDPR art. 35) shall be completed before the first data collection and before any server-side deployment template is published. | M |
-| NFR-PRIV-05 | Training datasets shall be pseudonymised (signer IDs, no names); released landmark datasets shall be checked for re-identification risk. | M |
-| NFR-PRIV-06 | The project shall publish an EU AI Act assessment. General-purpose recognition is not in the Annex III high-risk list ([Annex III](https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3)); deployers using it for public-assistance decisions, education assessment or employment must do their own classification. The system shall never perform emotion recognition or biometric categorisation. | M |
-| NFR-PRIV-07 | Every shipped artefact shall respect upstream licences; a machine-readable licence inventory (SPDX) shall be generated in CI. | M |
-| NFR-PRIV-08 | Reference UIs and deployer guidance shall meet the AI Act transparency duty for systems that interact directly with people (art. 50), and the project shall publish AI-literacy material for deployer staff (art. 4). | M |
-| NFR-PRIV-09 | Data collection from human participants shall pass an ethical review following the guidelines of the Finnish National Board on Research Integrity (TENK) before it starts. | M |
-| NFR-PRIV-10 | v1.0 shall ship a deployer compliance pack: DPIA template, record-of-processing template, accessibility-statement template, data processing agreement template for the self-hosted service, and a short description of the system for procurement documents. | M |
+| NFR-PRIV-01 | The library and demo app shall process video locally, make no network calls during recognition, and collect no telemetry. | M |
+| NFR-PRIV-02 | Corpus and dictionary video, and landmarks derived from it, shall be handled as personal data under each source's terms (for CFinSL, the Language Bank of Finland's data-protection terms): stored privately and encrypted, not redistributed, and deleted when access ends. | M |
+| NFR-PRIV-03 | Clips captured with the demo app's capture mode shall be recorded only with the signer's agreement and shall not be published. | M |
+| NFR-PRIV-04 | Released model weights and fixtures shall not contain training video or landmarks. | M |
+| NFR-PRIV-05 | Model cards shall state intended use, limitations and out-of-scope uses (identification, emotion recognition, high-stakes decisions without a human), so that integrators can meet their own AI Act and accessibility obligations. | M |
+| NFR-PRIV-06 | A machine-readable inventory of dependency and data-source licences shall be kept in the repository. | M |
 
-### 7.4 Accessibility and language
-
-| ID | Requirement | Priority |
-| --- | --- | --- |
-| NFR-A11Y-01 | All reference UIs shall conform to WCAG 2.2 level AA and EN 301 549, as required for Finnish public-sector services under the Act on the Provision of Digital Services (306/2019). | M |
-| NFR-A11Y-02 | Instructions, consent texts and errors in reference UIs shall be available as FinSL video as well as Finnish, Swedish and English text. | M |
-| NFR-A11Y-03 | Results shall never rely on audio; all feedback shall be visual and, on mobile, optionally haptic. | M |
-| NFR-A11Y-04 | Deaf users shall take part in usability testing at every milestone; a usability study with at least 12 Deaf participants, conducted in FinSL, shall precede v1.0. | M |
-| NFR-A11Y-05 | Reference UIs shall support low-vision use (high-contrast theme, scalable text, large result video) for signers with reduced vision. | S |
-
-### 7.5 Fairness and robustness
+### 7.4 Fairness and robustness
 
 | ID | Requirement | Target | Priority |
 | --- | --- | --- | --- |
-| NFR-FAIR-01 | Top-1 accuracy gap between any two reported subgroups (age band, gender, region, handedness, skin tone on the Monk scale, native vs non-native signer, with adult learners of FinSL reported as their own subgroup), with 95% bootstrap confidence intervals over signers | Point estimate ≤ 5 points and upper confidence bound ≤ 10 points | M |
-| NFR-FAIR-02 | Test set covers enough signers per subgroup for the intervals above to be informative | ≥ 40 test signers, ≥ 6 per reported subgroup | M |
-| NFR-FAIR-03 | Landmark detection failure rate (hands not found) reported per skin-tone group, because pose failures cause downstream bias | Max group difference ≤ 3 points | M |
-| NFR-ROB-01 | Accuracy under defined perturbations (low light, motion blur, partial occlusion, camera angle ±30°) reported in the model card | Reported | M |
+| NFR-FAIR-01 | Accuracy reported per test signer with 95% bootstrap confidence intervals, and descriptively by any signer attributes the source documents (for example age band or region) | Reported in every model card | M |
+| NFR-FAIR-02 | Test signers are never in training; with about 20 annotated signers, development uses signer-grouped cross-validation and release numbers use one frozen held-out group | ≥ 4 held-out signers | M |
+| NFR-FAIR-03 | Landmark detection failure rate (hands not found) reported per test signer, because pose failures cause downstream errors | Reported | S |
+| NFR-ROB-01 | Accuracy under synthetic perturbations (lower frame rate and resolution, landmark noise, partial occlusion) reported in the model card | Reported | S |
 
-### 7.6 Reliability, maintainability and security
+### 7.5 Reliability, maintainability and security
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| NFR-REL-01 | The SDK shall degrade gracefully: on any model or backend failure it returns a typed error and never crashes the host app. | M |
+| NFR-REL-01 | The library shall degrade gracefully: on any model or backend failure it returns a typed error and never crashes the calling process. | M |
 | NFR-REL-02 | Results shall be deterministic for the same input and model version on the same platform. | S |
-| NFR-REL-03 | Self-hosted service shall target 99.5% monthly availability in the reference deployment and expose health and metrics endpoints (OpenTelemetry). | S |
-| NFR-REL-04 | Preprocessing and decoding shall pass shared golden-vector conformance tests on every platform, with landmark-to-result outputs matching the Python reference within a stated tolerance (top-1 identical on ≥ 99.5% of test clips). | M |
-| NFR-MNT-01 | Public APIs follow semantic versioning; a breaking change requires a major version and at least 6 months of deprecation notice. | M |
-| NFR-MNT-02 | Unit test coverage ≥ 80% for SDK and preprocessing code; every model release passes a regression gate of no more than 1 point loss on any section-11 metric, measured with the quantised model as shipped, on device, not only the full-precision training checkpoint. | M |
-| NFR-MNT-03 | Each major version receives security and compatibility fixes for at least 24 months after release (long-term support). | S |
-| NFR-SEC-01 | Releases shall be signed, ship with an SBOM (SPDX or CycloneDX), and meet OpenSSF Scorecard ≥ 7. | M |
+| NFR-REL-04 | Exported models shall pass the golden-vector conformance tests (FR-OUT-04): top-1 identical to the Python reference on ≥ 99.5% of test clips. | M |
+| NFR-MNT-01 | Public APIs follow semantic versioning; a breaking change requires a major version and a deprecation warning in at least one earlier minor release. | M |
+| NFR-MNT-02 | Unit test coverage ≥ 80% for library and preprocessing code; every model release passes a regression gate of no more than 1 point loss on any section-11 metric, measured with the quantised exported model, not only the full-precision checkpoint. | M |
+| NFR-SEC-01 | Release artefacts shall carry SHA-256 checksums generated in CI. | M |
 | NFR-SEC-02 | Model files shall be loaded from verified hashes; no remote code execution in model loading (safe formats such as TFLite, ONNX, safetensors). | M |
 
-### 7.7 Openness and licensing
+### 7.6 Openness and licensing
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| NFR-LIC-01 | Source code shall be released under Apache License 2.0 (explicit patent grant suits commercial integrators). | M |
-| NFR-LIC-02 | Model weights intended for commercial use shall be trained only on data whose licence allows commercial use; models trained on non-commercial data (for example CC BY-NC-SA) shall be released separately and labelled non-commercial. | M |
-| NFR-LIC-03 | Project-collected data shall be released under CC BY 4.0 (landmarks) with video access governed by the consent scope signers chose. | S |
-| NFR-LIC-04 | Before the first model release, legal review shall establish whether share-alike and non-commercial terms of training data attach to model weights, and the release policy shall follow its conclusion. | M |
-| NFR-LIC-05 | Every model bundle shall declare its licence and a commercial-use flag in machine-readable metadata, exposed by the SDK at runtime. | M |
+| NFR-LIC-01 | Source code shall be released under Apache License 2.0. | M |
+| NFR-LIC-02 | Model weights shall be released under terms compatible with their training data; v1.0 weights trained on CC BY-NC-SA material shall be labelled non-commercial and share-alike. | M |
+| NFR-LIC-03 | A commercially usable model shall be trained only on data whose rights holders permit commercial use (Q2). | M |
+| NFR-LIC-04 | Before the first model release, the maintainer shall establish, with the rights holders if needed, whether share-alike and non-commercial terms of training data attach to model weights, and the release policy shall follow the answer. | M |
+| NFR-LIC-05 | Every model bundle shall declare its licence and a commercial-use flag in machine-readable metadata, exposed by the library at runtime. | M |
 
 ## 8. Data strategy and licensing
 
-Existing FinSL resources are valuable for research but carry non-commercial licences, so a commercially usable v1.0 depends on a new, consent-based FinSL collection, combined with pretraining on openly licensed data from other sign languages.
+v1.0 is trained on existing resources: CFinSL sign tokens are the main FinSL training and test data, Signbank and Suvi add citation forms and vocabulary metadata, and ASL datasets provide pretraining. No new data collection campaign is planned. All existing FinSL material is non-commercial, so v1.0 models are non-commercial (section 7.6).
 
 ### 8.1 Inventory of FinSL resources
 
-| Resource | Content | Licence / access | Commercial use | Planned use |
-| --- | --- | --- | --- | --- |
-| [Corpus of Finnish Sign Language (CFinSL)](https://www.sign-lang.uni-hamburg.de/lr/compendium/corpus/cfinsl.html), Univ. of Jyväskylä, 2013–2018 | About 91 h recorded from 104 signers (92 FinSL, 12 FinSSL), 7 HD cameras; 15.25 h annotated with ID-glosses and fingerspelling codes (107,000 tokens), ELAN format | CC BY-NC-SA 4.0 for the open part; some versions PUB, others RES (application), all flagged as containing personal data ([Kielipankki](https://www.kielipankki.fi/corpora/cfinsl/)) | No | Research models, sign spotting (T3), evaluation of continuous signing, pretraining of non-commercial variant |
-| [Suomen Signbank](https://signbank.csc.fi/) | Lexical database for FinSL and FinSSL, citation-form video per sign, glosses, Finnish/Swedish equivalents; about 3,000 signs ([compendium](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/finnishsignbank.html)) | Videos CC BY-NC-SA 4.0 | No | Authoritative ID-gloss inventory (IDs are facts, usable as identifiers); reference videos for prompts and non-commercial training |
-| [Suvi online dictionary](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/suvi.html), Finnish Association of the Deaf | 1,211 signs with video (2003, updated 2013) | Licence not stated | Unknown, assume no | Vocabulary selection and linking of results, subject to agreement |
-| Sign Language Library (viittomakielinenkirjasto.fi), FinSL SignWiki | Open video archive, community wiki dictionary | To be verified per item | Unknown | Candidate source for self-supervised pretraining if licences allow |
-| Earlier FinSL vision research (Aalto, JYU, e.g. SLMotion) | Methods and small annotated sets | Per publication | Varies | Literature, baselines |
+| Resource | Content | Licence / access | Use in v1.0 |
+| --- | --- | --- | --- |
+| [Corpus of Finnish Sign Language (CFinSL)](https://www.sign-lang.uni-hamburg.de/lr/compendium/corpus/cfinsl.html), University of Jyväskylä | About 91 h recorded from 104 signers; the published annotated part holds about 15 h from 21 signers with over 107,000 glossed tokens, ID-glosses linked to Signbank and fingerspelling coded ([corpus paper](https://www.sign-lang.uni-hamburg.de/lrec/pub/20004.pdf)) | Elicited narratives public under CC BY-NC-SA 4.0; conversations RES, for academic use with personal access rights and a research plan ([Kielipankki](https://www.kielipankki.fi/corpora/cfinsl/)) | Main source: sign tokens cut by ID-gloss time spans for training and signer-disjoint testing; fingerspelling segments; ground truth for segmentation |
+| [Suomen Signbank](https://signbank.csc.fi/) | About 3,000 FinSL and FinSSL signs with citation video, ID-gloss and Finnish and Swedish equivalents ([compendium](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/finnishsignbank.html)) | CC BY-NC-SA 4.0 | Vocabulary IDs and metadata; citation examples per sign for training or cross-domain testing; alphabet videos |
+| [Suvi online dictionary](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/suvi.html), Finnish Association of the Deaf | About 1,200 signs in the compendium record, with citation videos and example sentences | Licence not stated; permission requested | If permitted: citation examples, example-sentence clips and Finnish equivalents; not used in released models until then |
+| FinSL SignWiki, Sign Language Library (viittomakielinenkirjasto.fi) | Community dictionary and open video archive | Per item | Candidate unlabelled video for self-supervised pretraining, if licences allow |
+| Earlier FinSL vision research (Aalto, JYU, e.g. SLMotion) | Methods and small annotated sets | Per publication | Literature, baselines |
 
 ### 8.2 Transfer-learning sources (other sign languages)
 
@@ -388,68 +348,64 @@ Existing FinSL resources are valuable for research but carry non-commercial lice
 | [WLASL](https://arxiv.org/abs/1910.11006v2) | 2,000+ words, 100+ signers | Benchmark comparability |
 | [OpenHands](https://arxiv.org/pdf/2110.05877) pose datasets | 7 datasets, 6 sign languages, plus 1,129 h Indian SL pose for self-supervision | Multilingual pretraining |
 
-The licence of each transfer dataset shall be verified before use in a commercial model (NFR-LIC-02); this is open question Q3.
+The licence of each transfer dataset shall be verified before use; it decides only whether a later commercial model may use it (NFR-LIC-03, Q3).
 
-### 8.3 New FinSL data collection (FinSL-Open)
+### 8.3 Building the training set from existing data
 
-The project shall run its own collection, co-organised with the Finnish Association of the Deaf and the University of Jyväskylä, under licences chosen for open and commercial reuse.
+The training set is built by importing and cutting existing material, in eight steps, not by recording new signers.
 
-| Item | Target for v1.0 |
-| --- | --- |
-| Signers | ≥ 120 contributors in total, of whom ≥ 40 are held out for test; balanced by region, age band, gender and native or non-native status |
-| Fingerspelling | All alphabet letters and digits × all signers, plus ≥ 200 spelled words and names per signer, recorded at ≥ 30 fps |
-| Isolated signs | 500 lexemes × ≥ 30 training signers × 2 repetitions ≈ 30,000 clips, plus 20 frequent signs with ≥ 100 signers |
-| Negative examples | ≥ 3,000 clips of signs outside the vocabulary and of non-sign movements (adjusting glasses, scratching, resting hands), for training and testing abstention |
-| Capture | Own smartphones and laptops at home (in-the-wild), plus a smaller studio subset for clean references |
-| Annotation | Signbank ID-gloss following the CFinSL annotation convention (Salonen et al., 2019), sign boundaries, handedness, quality flags; double annotation on 10% with Cohen's κ ≥ 0.8; annotators are fluent FinSL signers, preferably Deaf |
-| Consent tiers | (a) landmarks public under CC BY 4.0, (b) video for project training only, (c) video public under CC BY 4.0 — chosen per signer, withdrawable, explained in FinSL video |
-| Compensation and credit | Contributors are paid per recording session at rates agreed with the Finnish Association of the Deaf, and credited by name in releases unless they opt out |
-| Data governance | The Deaf-majority advisory board approves each new use of FinSL-Open data; withdrawal requests are honoured in the next dataset and model release |
-| Storage | EU-hosted (for example CSC, Finland), encrypted at rest, access logged |
+1. **Access.** Download the public CFinSL release and apply for RES access to the conversations with a short research plan; ask the Finnish Association of the Deaf whether Suvi videos may be used for training.
+2. **Import.** Convert ELAN annotations to segment lists, cut each ID-glossed token with a short margin, and keep fingerspelling segments with their spelled text (FR-DAT-01).
+3. **Landmarks.** Run the landmark backend once over all clips and cache the result (FR-DAT-05).
+4. **Audit.** Count tokens and distinct signers per gloss; set aside depicting signs, gestures and pointing, which are not lexical signs (FR-DAT-03).
+5. **Vocabulary.** Select the lexical signs that meet the thresholds in section 8.4.
+6. **Citation forms.** Add Signbank, and if permitted Suvi, citation videos for the selected signs, either as extra training examples or as the cross-domain test (NFR-ACC-04).
+7. **Negatives.** Use corpus tokens of signs outside the vocabulary, and stretches between signs, as out-of-vocabulary and non-sign examples for abstention.
+8. **Held letters.** A small set of held letters may be captured with the demo app's capture mode by the maintainer and a few willing signers, as in the reference project (NFR-PRIV-03).
 
 ### 8.4 Vocabulary selection
 
-The 500-sign v1.0 vocabulary shall be chosen by frequency in CFinSL annotations, by need in public-service and health dialogues (validated with deployers), and by coverage for dictionary lookup, then reviewed by Deaf linguists. Minimal pairs and visually similar signs shall be included deliberately so that the benchmark measures fine distinctions.
+The v1.0 vocabulary is chosen by the data: lexical signs with at least 20 tokens from at least 5 different signers in CFinSL, ranked by token count. The target is at least 100 signs; if fewer qualify, the thresholds and the target are revisited at the M0 gate (R4). Visually similar signs are kept rather than merged, so that the benchmark measures fine distinctions.
 
 ### 8.5 Splits and data governance
 
-- Splits are by signer, never by clip; the test set is frozen per major version and its videos are not published, to prevent overfitting.
-- No test signer may appear in any data used for pretraining, self-supervision, calibration or threshold tuning; signer identity is tracked across all sources, including unlabelled archive video, and overlapping material is excluded.
-- Vocabulary and sign IDs are versioned; a renamed or merged Signbank entry keeps a mapping from old to new ID so that host apps do not break.
-- A data steward role approves every new source against licence and consent scope.
-- Datasheets for Datasets documentation accompanies every release.
+- Splits are by signer, never by clip. With about 20 annotated signers, development uses signer-grouped cross-validation, and release numbers come from one frozen held-out group of at least 4 signers.
+- Pretraining data contains no FinSL signers; dictionary videos whose signer is known to appear in the corpus go to that signer's split.
+- Vocabulary and sign IDs are versioned; a renamed or merged Signbank entry keeps a mapping from old to new ID so that callers do not break.
+- The data manifest records the source, version and licence of every clip; nothing enters training without an entry.
+- A datasheet describes the derived training set, even though the set itself is not redistributed.
 
 ## 9. System architecture overview
 
-The system is a pose-first, on-device pipeline: video is turned into landmarks on the user's device, small sequence models recognise signs from the landmarks, and only structured results reach the host app.
+The system is a pose-first, on-device pipeline: video is turned into landmarks on the user's device, small sequence models recognise signs from the landmarks, and only structured results reach the caller.
 
 ```mermaid
 flowchart LR
-  subgraph RT["On-device runtime (SDK)"]
+  subgraph RT["Recognition engine (v1.0 deliverable)"]
     CAP["Capture + landmarks<br/>MediaPipe Holistic, pluggable backend"] --> PRE["Preprocess + segment<br/>normalise, mask gaps, find sign boundaries"]
     PRE --> REC["Recognisers<br/>fingerspelling (CTC), isolated signs; spotting"]
     REC --> DEC["Decoder + filter<br/>lexicon, vocabulary subset, abstain"]
     DEC --> API["Result API<br/>versioned JSON, confidence, alternatives"]
-    API --> HOST["Host app<br/>Web, Android, iOS, Python, kiosk"]
+    API --> HOST["Caller<br/>demo app, CLI, later apps and SDKs"]
   end
   subgraph OFF["Offline platform (open, reproducible)"]
-    COLL["Consent + collection<br/>contributor app, withdrawal, manifests"] --> DATA["Data sources<br/>FinSL-Open, CFinSL, ASL and other SL sets"]
-    DATA --> TRAIN["Training<br/>multilingual pretrain, FinSL fine-tune"]
-    TRAIN --> EVAL["Evaluation<br/>signer-independent, fairness, robustness"]
-    EVAL --> REG["Model registry<br/>signed models, model cards, SBOM"]
-    REG --> SVC["Self-hosted service<br/>landmark streams in, on-premise option"]
+    SRC["Data sources<br/>CFinSL, Signbank, Suvi; ASL and other SL sets"] --> IMP["Importers + manifests<br/>ELAN, Signbank, Suvi, audit, landmark cache"]
+    IMP --> TRAIN["Training<br/>multilingual pretrain, FinSL fine-tune"]
+    TRAIN --> EVAL["Evaluation<br/>signer-independent, per-signer, robustness"]
+    EVAL --> REG["Model registry<br/>versioned models, model cards, checksums"]
+    REG --> EXP["Model exports<br/>ONNX, TFLite, spec and golden vectors"]
   end
-  REG -- ships signed models --> REC
+  REG -- ships versioned models --> REC
 ```
 
-The runtime row is what integrators embed; the offline row is how models are produced. The self-hosted service runs the same models for deployments that cannot run them on the client.
+The top row is the engine that v1.0 ships; the bottom row is how its models are produced. Applications, platform SDKs and services that embed the engine are built later on the Python API or the exported models.
 
 ### 9.1 Key architectural decisions
 
 | ID | Decision | Rationale | Alternatives considered |
 | --- | --- | --- | --- |
 | AD-1 | Landmarks (pose) as the model input, not raw RGB | Small models, privacy (no pixels needed after extraction), proven in Kaggle ASL winners and low-resource transfer; MediaPipe gave the best poses in the [Icelandic study](https://arxiv.org/pdf/2609.25862) | RGB video models (I3D, video transformers): heavier, privacy-sensitive; RGB-pose fusion gives modest gains ([Uni-Sign](https://arxiv.org/pdf/2501.15187v2)), kept as a research option |
-| AD-2 | On-device inference by default | GDPR data minimisation, offline use, no server cost for integrators | Cloud API only: rejected as default, offered as self-hosted option |
+| AD-2 | On-device inference by default | GDPR data minimisation, offline use, no server cost for integrators | Cloud API only: rejected as default, out of scope for v1.0 |
 | AD-3 | Isolated-sign model: 1D temporal convolutions plus transformer encoder over landmark sequences, about 2–8 M parameters | Architecture family that dominated Google's isolated-sign competition under on-device size limits ([2nd place write-up](https://github.com/ffs333/2nd_place_GISLR)); fast on mobile CPUs | ST-GCN / SL-GCN graph models: strong with large data but data-hungry ([Icelandic study](https://arxiv.org/pdf/2609.25862)); evaluated as baselines |
 | AD-4 | Fingerspelling model: encoder of the same family with CTC decoding, optional lexicon beam search | Matches speech-style architectures that won the ASL fingerspelling challenge (Squeezeformer, [NVIDIA](https://blogs.nvidia.com/blog/2023/10/23/nvidia-life-kaggle-ai-contest-sign-language-recognition)) | Per-frame classifier as in the reference repo: fails on movement letters and letter transitions |
 | AD-5 | Pretrain on ASL and multilingual landmark data, then fine-tune on FinSL with the encoder frozen first | Largest documented gains for low-resource sign languages ([Icelandic study](https://arxiv.org/pdf/2609.25862), [OpenHands](https://arxiv.org/pdf/2110.05877)) | FinSL-only training: insufficient data |
@@ -461,53 +417,51 @@ The runtime row is what integrators embed; the offline row is how models are pro
 | Component | Responsibility | Technology (proposed) |
 | --- | --- | --- |
 | Landmark backend | Per-frame pose, hand and face landmarks | MediaPipe Holistic Landmarker; adapter interface |
-| Preprocessor | Normalisation, landmark subset, interpolation, hand dominance | Shared C++/Rust core compiled to WASM, Android, iOS, Python |
+| Preprocessor | Normalisation, landmark subset, resampling, interpolation, hand dominance | Python reference implementation, specified for re-implementation (FR-OUT-04) |
 | Segmenter | Sign start and end detection in live streams | Lightweight temporal model plus heuristics |
-| Recognisers | Fingerspelling (CTC), isolated signs, later spotting | ONNX / TFLite / Core ML models, INT8 quantised |
-| Decoder and filter | Lexicon beam search, vocabulary subset, calibration (temperature scaling), abstention | Shared core |
-| SDKs | Platform bindings, camera handling, UI components | TypeScript, Kotlin, Swift, Python |
-| Inference service | Streaming recognition from landmarks | Python/FastAPI or Rust, gRPC and WebSocket, OCI container |
-| Data platform | Collection app, consent registry, ELAN importers, manifests | Web app, PostgreSQL, EU object storage |
-| Training and evaluation | Pretraining, fine-tuning, metrics, model cards | PyTorch, Hydra configs, MLflow or equivalent tracking |
-| Model registry | Versioned, signed artefacts with cards and SBOM | OCI registry or Hugging Face Hub plus Sigstore signatures |
+| Recognisers | Fingerspelling (CTC), isolated signs, later spotting | PyTorch models exported to ONNX and TFLite, INT8 quantised |
+| Decoder and filter | Lexicon beam search, vocabulary subset, calibration (temperature scaling), abstention | Python |
+| Library API and CLI | Streaming and batch recognition, result schema | Python package (PyPI) |
+| Demo application | Webcam view, landmark overlay, live results | Python with OpenCV, as in the reference project |
+| Data tooling | ELAN, Signbank and Suvi importers, data audit, landmark cache, manifests | Python, local encrypted storage |
+| Training and evaluation | Pretraining, fine-tuning, metrics, model cards, benchmark harness | PyTorch, Hydra configs, MLflow or equivalent tracking |
+| Model registry | Versioned artefacts with model cards and checksums | GitHub Releases or Hugging Face Hub |
 
 ### 9.3 Architecture spikes before M1
 
-Three time-boxed spikes in M0 retire the largest technical unknowns before targets are frozen.
+Three spikes in phase 0 retire the largest unknowns before targets are frozen.
 
-1. **Landmark backend benchmark.** MediaPipe Holistic versus separate Hand and Pose landmarkers versus one alternative (for example RTMPose), measured for frame rate, latency, hand-detection failure rate by skin tone, and landmark jitter on the reference phone and in browsers (the Web backend offers only image and video modes, so live use is driven frame by frame).
-2. **Shared core versus per-platform code.** A preprocessing and decoding core written once (Rust or C++) compared with per-platform TypeScript, Kotlin and Swift implementations, judged on conformance (NFR-REL-04), build complexity and contributor accessibility. The default choice is the shared core; the per-platform route is taken only if the core cannot run in all four SDKs by M1.
-3. **Transfer-learning learning curve.** ASL-pretrained encoders fine-tuned on a pilot of 50 FinSL signs from 10–15 signers, to estimate clips per sign needed for the NFR-ACC-02 target and to size the FinSL-Open collection.
+1. **Data audit.** Import CFinSL, count tokens per gloss and per signer, and fix the v1.0 vocabulary and splits (sections 8.3 to 8.5). This shows whether 100 signs is realistic.
+2. **Landmark backend and export.** MediaPipe Holistic versus separate Hand and Pose landmarkers on corpus video and on the laptop webcam (frame rate, hand-detection failures, jitter), plus a prototype recogniser exported to ONNX and TFLite to confirm parity and the size budget.
+3. **Transfer-learning curve.** An ASL-pretrained encoder fine-tuned on the 50 most frequent CFinSL signs, with learning curves over examples per sign, to set the NFR-ACC-02 target.
 
-## 10. Integration APIs and SDKs
+## 10. Library API and model artefacts
 
-Integrators get one result schema across four on-device SDKs and a self-hosted streaming service, so an app can move between client and server inference without changing its result handling.
+v1.0 is used through a Python package and portable model files; one versioned result schema lets platform SDKs built later return the same results.
 
-### 10.1 Delivery channels
+### 10.1 Deliverables
 
-| Channel | Package | Runs | Primary users |
-| --- | --- | --- | --- |
-| Web SDK | npm `@finsl/recognizer` (TypeScript, WASM, WebGPU when available) | Browser, on-device | Public-service web forms, dictionaries |
-| Android SDK | Maven `fi.finsl:recognizer` (Kotlin) | On-device | Mobile apps |
-| iOS SDK | Swift Package `FinSLRecognizer` | On-device | Mobile apps |
-| Python package | PyPI `finsl` | Desktop, server, notebooks | Researchers, kiosks, batch processing |
-| Inference service | OCI container `finsl-server`, gRPC and WebSocket, OpenAPI for REST | Self-hosted, EU or on-premise | Deployers that need central inference |
-| Models | Versioned bundles (ONNX, TFLite, Core ML) with model card and checksum | Any | All |
+| Deliverable | Contents | Runs on |
+| --- | --- | --- |
+| Python package `finsl` (PyPI) | Streaming and batch recognition API, CLI, demo app | Python 3.10+ on Windows, macOS, Linux; CPU |
+| Model bundles | ONNX and TFLite file per recogniser, vocabulary file, model card, checksum, licence | Any ONNX Runtime or LiteRT environment |
+| Preprocessing specification | Written specification of landmark normalisation, resampling, segmentation and decoding, with golden test vectors | Reference for future SDK implementations |
+| Benchmark harness | Script that measures latency, frame rate and memory of an exported model on a device | Desktop and Android |
 
 Package names are placeholders until the project name is fixed (Q8).
 
-### 10.2 Core SDK interface (illustrative, TypeScript)
+### 10.2 Core API (illustrative, Python)
 
-```typescript
-const recognizer = await FinSLRecognizer.create({
-  tasks: ["fingerspelling", "isolated"],
-  vocabulary: "core-500",            // or a list of Signbank IDs
-  minConfidence: 0.6,                // below this: "unknown"
-  uploadPolicy: "none"               // "none" | "landmarks-opt-in"
-});
-recognizer.attach(videoElement);
-recognizer.on("result", (r: RecognitionResult) => render(r));
-recognizer.on("quality", (q: CaptureQuality) => guide(q));
+```python
+from finsl import Recognizer
+
+rec = Recognizer(
+    tasks=["fingerspelling", "isolated"],
+    vocabulary="core",            # or a list of Signbank IDs
+    min_confidence=0.6,           # below this: "unknown"
+)
+for result in rec.stream(camera=0):    # or rec.recognize_video("clip.mp4")
+    print(result.task, result.status, result.candidates[:5])
 ```
 
 ### 10.3 Result schema (v1)
@@ -515,9 +469,9 @@ recognizer.on("quality", (q: CaptureQuality) => guide(q));
 ```json
 {
   "schema": "finsl.result/1",
-  "model": { "id": "finsl-isr-core500", "version": "1.0.0",
-             "license": "Apache-2.0", "commercial_use": true,
-             "vocabulary": "core-500@1.0" },
+  "model": { "id": "finsl-isr-core", "version": "1.0.0",
+             "license": "CC-BY-NC-SA-4.0", "commercial_use": false,
+             "vocabulary": "core@1.0" },
   "task": "isolated",
   "segment": { "start_ms": 1520, "end_ms": 2310 },
   "status": "recognised",
@@ -532,28 +486,17 @@ recognizer.on("quality", (q: CaptureQuality) => guide(q));
 
 Fingerspelling results use the same envelope with `"task": "fingerspelling"`, a `text` field, per-character confidences and `partial: true` for streaming hypotheses. Sign IDs and glosses above are examples only.
 
-### 10.4 Service API (self-hosted)
+### 10.4 Integration guarantees
 
-| Endpoint | Protocol | Purpose |
-| --- | --- | --- |
-| `/v1/stream` | WebSocket or gRPC bidirectional | Send landmark frames (preferred) or encoded video, receive result events |
-| `/v1/recognize` | REST POST | Recognise one pre-segmented clip (landmarks or video) |
-| `/v1/models` | REST GET | List loaded models, versions, vocabularies |
-| `/healthz`, `/metrics` | REST | Liveness, readiness, Prometheus / OpenTelemetry metrics |
-
-The service shall not log payloads by default; authentication is OAuth 2.0 client credentials or mTLS, and deployment templates (Helm, Docker Compose) shall default to EU regions.
-
-### 10.5 Integration guarantees
-
-- Semantic versioning for SDKs, the schema, vocabularies and models separately; old schema versions supported for at least 12 months, and each major version for 24 months (NFR-MNT-03).
-- A reference integration (web form with fingerspelling and a 20-sign service menu), a dictionary-lookup demo and a practice-mode demo ship with v1.0, each with source code.
-- Time to first result for a new developer following the quick start: under 30 minutes, verified with at least 5 external developers before v1.0.
-- Documentation in English and Finnish: quick start, API reference, integration guide for accessibility and privacy, and a troubleshooting guide for capture problems.
+- Semantic versioning for the package, the schema, vocabularies and models separately.
+- The preprocessing specification and golden vectors (FR-OUT-04) are versioned with the models, so a later SDK can prove it matches.
 - Landmark fixtures and a mock recogniser (FR-OUT-05) make integrations testable without cameras or GPUs.
+- English documentation: quick start, API reference, model cards and a troubleshooting guide for capture problems.
+- Time to first result for a new developer following the quick start: under 30 minutes.
 
 ## 11. Success metrics and evaluation protocol
 
-v1.0 succeeds when it meets the section-7 quality targets on a frozen signer-independent benchmark and is adopted by real integrators and Deaf users.
+v1.0 succeeds when it meets the section-7 release minimums on a frozen signer-independent benchmark and others can reproduce and build on the results.
 
 ### 11.1 Model metrics
 
@@ -567,73 +510,63 @@ v1.0 succeeds when it meets the section-7 quality targets on a frozen signer-ind
 | Selective accuracy and coverage | Accuracy on accepted predictions and share accepted at a threshold | Abstention |
 | ECE | Expected calibration error over 15 bins | All |
 | OOV AUROC | Separation of in-vocabulary from out-of-vocabulary signs by confidence | Isolated signs |
-| Subgroup gap | Largest difference in top-1 or CER between reported subgroups, with confidence interval | All |
-| Latency p50 / p95, fps, model size, energy | Measured on named reference devices with the quantised model | All |
+| Per-signer spread | Lowest and highest per-signer top-1 or CER, with confidence intervals | All |
+| Latency p50 / p95, fps, model size | Measured on the reference laptop with the quantised model | All |
 
 ### 11.2 Evaluation protocol
 
-1. Splits are signer-disjoint; the test set (≥ 40 signers, NFR-FAIR-02) is frozen per major version and evaluated by maintainers, not distributed as video. A public development split is released as landmarks.
-2. Every reported number carries a 95% bootstrap confidence interval over signers and comes from at least 3 training seeds.
-3. Results are reported on the studio set, the in-the-wild set and each perturbation set (NFR-ROB-01).
-4. Baselines are always reported: a reference-repo-style per-frame classifier (static letters), a published pose transformer (SPOTER), a graph model (SL-GCN as packaged by OpenHands), a FinSL-only version of the project model and the pretrained and fine-tuned project model, so that the contribution of transfer learning is visible.
-5. Ablations cover landmark subsets (with and without face), pretraining source, and amount of FinSL data per sign (learning curves at 10, 20, 40 and all clips per sign), plus a stress test on signs cut from continuous signing, because signs in context differ from citation forms.
-6. A public leaderboard accepts submissions as code run against the hidden test set; at most one submission per team per week, to limit test-set overfitting.
-7. Evaluation code, configs and checkpoints for every published number are archived under a persistent identifier (FR-DAT-04).
+1. Splits are signer-disjoint (section 8.5): signer-grouped cross-validation during development and one frozen held-out group, evaluated only for releases.
+2. Every reported number carries a 95% bootstrap confidence interval over signers; release numbers come from 3 training seeds.
+3. Results are reported on corpus tokens, on dictionary citation videos (NFR-ACC-04) and under synthetic perturbations (NFR-ROB-01).
+4. Baselines are always reported: a reference-repo-style per-frame classifier (held letters), a published pose transformer (SPOTER), and the project model with and without ASL pretraining, so that the contribution of transfer learning is visible.
+5. Ablations cover landmark subsets (with and without face) and learning curves over examples per sign.
+6. The split definition and evaluation script are published (FR-EVA-03), so that anyone with the same corpus access can reproduce the numbers.
+7. Evaluation code, configs and checkpoints for every published number are tagged and archived (FR-EVA-04).
 
-### 11.3 Product and adoption metrics (12 months after v1.0)
+### 11.3 Project outcome metrics
 
 | Metric | Target |
 | --- | --- |
-| Integrations in production (apps or services) | ≥ 3, at least 1 public-sector |
-| Monthly active end users across known integrations | ≥ 500 |
-| Task success in dictionary lookup (target sign in top 5), field study with Deaf users | ≥ 85% |
-| Deaf-user satisfaction (SUS or equivalent, administered in FinSL) | ≥ 75 / 100 |
-| Fingerspelled entry of a name and address compared with typing, Deaf participants | Reported (speed and error rate); no target until measured |
-| Advisory board approval of each milestone gate | Every gate |
-| External contributors with merged changes | ≥ 15 |
-| Independent reproduction of v1.0 benchmark results | ≥ 1 |
-| Signers contributing to FinSL-Open | ≥ 120 |
+| Release numbers regenerated from tagged code and manifests | All |
+| Independent reproduction of v1.0 results | Reported |
+| Projects or prototypes built on the library | Reported |
 
-## 12. Milestones and release plan
+## 12. Release plan
 
-Version 1.0 is planned for September 2028, about 21 months from a January 2027 start, assuming a core team of 3–4 full-time equivalents plus partner linguists and paid Deaf contributors.
+Work proceeds in four gated phases to v1.0, followed by later phases. A phase ends when its exit criteria are met; this document sets no dates.
 
-| Phase | Dates | Deliverables | Gate |
-| --- | --- | --- | --- |
-| M0 Foundation | Jan – Mar 2027 | Partners, advisory board, governance; DPIA, ethics review, licence answers; collection app, three technical spikes | Data and licence plan approved by advisory board |
-| M1 Fingerspelling | Apr – Sep 2027 | FinSL-Open wave 1: 60+ signers; fingerspelling alpha, Web SDK preview; signer-disjoint benchmark splits | CER ≤ 15% on dev set; 40+ signers collected |
-| M2 Isolated signs | Oct 2027 – Mar 2028 | 300-sign beta, Android SDK beta; collection wave 2: 120+ signers; first Deaf usability round | Top-1 ≥ 70% (300 signs); subgroup gap ≤ 8 points |
-| **M3 Version 1.0** | Apr – Sep 2028 | 500 signs + fingerspelling, all SDKs; self-hosted service, frozen benchmark; model cards, SBOM, deployer pack | Release minimums met; Deaf usability study passed |
-| v2.0 Scale | Oct 2028 – Sep 2029 | 2,000-sign vocabulary; sign spotting in continuous signing; few-shot custom vocabularies | Spotting targets set at the v1.0 review |
-| v3.0 Continuous | 2029 onward (research) | Continuous recognition to glosses; self-supervised FinSL pretraining; groundwork for translation | Research go / no-go on FinSL data volume |
+| Phase | Deliverables | Gate |
+| --- | --- | --- |
+| M0 Foundation (phase 0) | Repo, CFinSL access, Suvi permission request; importers, landmark cache, licence checks; data audit and two technical spikes | Vocabulary and splits fixed, documented in the wiki |
+| M1 Fingerspelling (phase 1) | CFinSL fingerspelling segments, ASL pretraining; fingerspelling model, demo app preview; signer-disjoint benchmark splits | CER ≤ 30% on dev signers; held letters ≥ 90% |
+| M2 Isolated signs (phase 2) | Isolated-sign model on CFinSL tokens; citation-video test from Signbank and Suvi; ONNX and TFLite exports, parity tests | Top-1 ≥ 50% on dev signers; export parity passes |
+| **M3 Version 1.0 (phase 3)** | 100+ signs and fingerspelling; Python package, frozen benchmark; model cards, spec, demo app | Release minimums met; results reproducible from tags |
+| v2.0 Scale (phase 4) | Larger vocabulary as data allows; sign spotting in continuous signing; platform SDKs (Web, Android, iOS) | Spotting targets set at the v1.0 review |
+| v3.0 Continuous (research track) | Continuous recognition to glosses; self-supervised FinSL pretraining; groundwork for translation | Research go / no-go on FinSL data volume |
 
-Each phase ends at a gate (right column) reviewed by the maintainers and the Deaf advisory board; a phase that misses its gate is extended, not skipped. Dates are proposals to be confirmed at the M0 gate together with funding (Q7).
-
-**Resourcing assumption.** The plan assumes a core of 3–4 FTE across the 21 months (ML, SDK and platform, data and community coordination, part-time product and accessibility lead), about 600 GPU-hours on 24–80 GB GPUs for pretraining and fine-tuning, and contributor payments for about 120 signers. A costed budget is open question Q12; if funding covers less, v1.0 keeps fingerspelling and narrows isolated signs to 300.
+Each phase ends at a gate (right column). The maintainer checks the criteria and records the result in the wiki before the next phase starts; a phase that misses its gate is extended, not skipped.
 
 ## 13. Risks and mitigations
 
-The largest risks are data licensing and data volume; both are mitigated by an early, community-run collection and by transfer learning.
+The largest risks are data access, too few examples per sign, and the non-commercial terms of all existing FinSL data; transfer learning and a vocabulary chosen by the data address the first two.
 
 | ID | Risk | Likelihood | Impact | Mitigation | Trigger to act |
 | --- | --- | --- | --- | --- | --- |
-| R1 | Existing FinSL data (CFinSL, Signbank) is CC BY-NC-SA, blocking commercial models trained on it | High | High | Separate commercial and non-commercial model lines (NFR-LIC-02); FinSL-Open collection; seek written permission or relicensing from rights holders; legal review (NFR-LIC-04) | Before M1 training starts |
-| R2 | Too few signers contribute to FinSL-Open (small, ageing community) | Medium | High | Partner with the Finnish Association of the Deaf and Deaf clubs; pay contributors; remote recording from home; recognise contributors publicly | < 40 signers by M1 gate |
-| R3 | Transfer from ASL is weaker than expected because FinSL handshapes, locations and mouthings differ | Medium | High | Multilingual pretraining, self-supervised pretraining on unlabelled FinSL video, include face landmarks; scale FinSL data | Fine-tuned model < 10 points above FinSL-only baseline |
-| R4 | Accuracy drops on unseen signers, cameras and lighting | High | Medium | In-the-wild collection, augmentation (rotation, scale, speed, landmark noise), robustness reporting | Studio vs wild gap > 12 points |
-| R5 | Bias against subgroups (older signers, regional variants, learners, darker skin tones through landmark failures) | Medium | High | Balanced sampling, subgroup reporting gate (NFR-FAIR-01 to 03), landmark-quality audit by skin tone | Any subgroup gap above the NFR-FAIR-01 bounds |
-| R6 | Misuse as an interpreter replacement in high-stakes settings | Medium | High | Usage policy, model card warnings, deployer guidance and compliance pack, mandatory fallback (FR-SAFE-01), abstention by default | Reports from community or deployers |
-| R7 | Community distrust (data extraction without benefit) | Medium | High | Deaf-majority advisory board with veto on data use, paid and credited contributors, open results, free tools first | Advisory board concern |
-| R8 | Upstream dependency change (MediaPipe API or licence) | Low | Medium | Backend adapter (FR-CAP-06), pinned versions, alternative backend evaluated in the M0 spike | Deprecation notice |
-| R9 | Privacy incident in collected video | Low | High | Encryption, access control, DPIA, minimal retention, landmarks-only public release by default | Any incident |
-| R10 | Maintainer bandwidth and funding run out after v1.0 | Medium | Medium | Governance model, grants (Finnish and EU accessibility and language-technology programmes), commercial support partners | Fewer than 2 active maintainers |
-| R11 | Accuracy targets are not reachable with the planned data volume | Medium | High | Learning-curve spike in M0, release minimums separate from targets, smaller vocabulary for v1.0 if the M2 curve demands it | M2 top-1 below 60% on 300 signs |
-| R12 | Automatic segmentation is unreliable in natural use, making live recognition frustrating | High | Medium | Push-to-sign default in kiosks, segmentation metric (NFR-ACC-08), user-visible segment boundaries | Boundary F1 < 0.80 at M2 |
+| R1 | All existing FinSL data is non-commercial (CC BY-NC-SA, RES, or unstated for Suvi), so v1.0 models cannot be used commercially | High | High | Release v1.0 as non-commercial (NFR-LIC-02); ask the University of Jyväskylä and the Finnish Association of the Deaf about commercial terms; train a commercial model only when permitted (NFR-LIC-03) | Before the first model release |
+| R2 | RES access to the CFinSL conversations, or permission for Suvi, is refused or slow | Medium | High | Start with the public CFinSL narratives and Signbank; no step depends on a single source | No answer at the M0 gate |
+| R3 | Transfer from ASL is weaker than expected because FinSL handshapes, locations and mouthings differ | Medium | High | Multilingual pretraining, face landmarks, self-supervised pretraining on unlabelled FinSL video | Fine-tuned model < 10 points above the FinSL-only baseline |
+| R4 | Too few signs have enough corpus tokens for a 100-sign vocabulary | Medium | High | Citation videos as extra examples, lower thresholds, few-shot enrolment (FR-ISR-07), a smaller v1.0 vocabulary if the audit demands it | Data audit finds < 100 qualifying signs |
+| R5 | Models trained on corpus recordings (fixed cameras, even lighting) degrade on home webcams | High | Medium | Augmentation (rotation, scale, speed, landmark noise), dictionary-video test, robustness reporting, capture guidance (FR-CAP-04) | Demo-app checks clearly worse than test results |
+| R6 | Models are used beyond their intended use, for example as an interpreter replacement | Medium | Medium | Intended and out-of-scope uses stated in every model card (NFR-PRIV-05); abstention by default | Reports of such use |
+| R7 | About 20 signers make per-signer variance high and results unstable | High | Medium | Signer-grouped cross-validation, bootstrap intervals over signers, reporting the spread rather than one number | Confidence intervals wider than 10 points |
+| R8 | Upstream dependency change (MediaPipe API or licence) | Low | Medium | Backend adapter (FR-CAP-06), pinned versions | Deprecation notice |
+| R9 | Corpus data is mishandled: copied, shared or kept after access ends | Low | High | Private encrypted storage, a manifest entry for every clip, deletion when access ends (NFR-PRIV-02) | Any incident |
+| R10 | Single maintainer: limited time and no backup | High | High | Narrow scope, automation, documentation good enough for others to continue, phases that each leave a usable result | Any phase stalls |
+| R11 | Accuracy targets are not reachable with the available data | Medium | High | Learning-curve spike in phase 0, release minimums separate from targets, a smaller vocabulary if needed | Top-1 below 45% on development signers at the M2 gate |
+| R12 | Automatic segmentation is unreliable in live use | High | Medium | Push-to-sign input (FR-ISR-05), boundary metric (NFR-ACC-08) | Boundary F1 < 0.70 |
 | R13 | Signbank IDs change as the lexicon evolves | Medium | Low | Versioned vocabulary with ID mapping (section 8.5) | Signbank release with renamed entries |
-| R14 | A deployer uses the system in a regulated context (public-assistance decisions, education assessment, health) and the deployment becomes high-risk or a medical device | Low | High | Intended-use statement, non-goals in every model card, deployer guidance on AI Act classification | Deployer enquiry or procurement in such a context |
-| R15 | Landmark backend updates shift landmark statistics and silently degrade accuracy | Medium | Medium | Backend version pinned per model bundle (FR-CAP-07), re-extraction and re-evaluation before upgrades | New backend release |
-| R16 | Released weights leak whether a person contributed data (membership inference) | Low | Medium | Membership-inference test before each release, regularisation, contributor consent explains the residual risk | Attack success clearly above chance |
-| R17 | Citation-form training data does not match signs produced in natural context | High | Medium | Stress test on signs cut from continuous signing, add in-context clips in later collection waves | Stress-test top-1 more than 20 points below citation-form top-1 |
+| R14 | Landmark backend updates shift landmark statistics and silently degrade accuracy | Medium | Medium | Backend version pinned per model bundle (FR-CAP-07), re-extraction and re-evaluation before upgrades | New backend release |
+| R15 | Corpus tokens are short and co-articulated, while live users often sign citation forms | High | Medium | Citation videos in training and as a separate test (NFR-ACC-04) | Citation-video top-1 more than 20 points below corpus top-1 |
 
 ## 14. Open questions and assumptions
 
@@ -643,28 +576,26 @@ Where scope was unclear, this draft makes a recommendation and records it here f
 
 | ID | Question | Recommendation in this draft | Decide by |
 | --- | --- | --- | --- |
-| Q1 | Which recognition tiers belong in v1.0: fingerspelling, isolated signs, continuous? | Fingerspelling plus 500 isolated signs; spotting in v2.0; continuous as research | M0 gate |
-| Q2 | Can CFinSL and Signbank material be used to train commercially usable models, by permission or relicensing? | Assume no; ask JYU and the Finnish Association of the Deaf in M0 | M0 gate |
-| Q3 | Which licences apply to the Kaggle ASL datasets, PopSign, ASL Citizen and OpenHands data for commercial weights? | Verify each; use only commercially compatible sets for the commercial model line | M0 gate |
-| Q4 | Which platforms are first? | Web and Android first (widest reach for public services), iOS and Python in the same release if capacity allows | M0 gate |
-| Q5 | Which reference devices define the latency targets? | One mid-range Android phone (about EUR 300 class, released 2025) and one 2022 laptop | M0 gate |
-| Q6 | Is Finland-Swedish Sign Language in scope at any point? | Not in v1.0; design data model for it; revisit with FinSSL community after v1.0 | v1.0 review |
-| Q7 | Who funds collection and paid Deaf contributors? | Seek grants and in-kind partners before M1 | M0 gate |
-| Q8 | Project name, governance home (foundation, university, association) and trademark | Neutral name, hosted under an open-source foundation or university, Deaf-majority advisory board | M0 gate |
-| Q9 | Should face landmarks be included by default, given privacy trade-offs? | Yes for the model input (lips, brows, eyes only); full face mesh never leaves the device | M1 gate |
-| Q10 | Should the 500-sign vocabulary be domain-focused (public services, health) or general (dictionary)? | Mixed: 300 high-frequency plus 200 service and health signs | M1 gate |
-| Q11 | Do share-alike or non-commercial terms of training data attach to model weights? | Treat as yes until legal review (NFR-LIC-04) says otherwise | Before first model release |
-| Q12 | What is the costed budget for staff, compute and contributor payments? | Prepare a budget against the resourcing assumption in section 12 | M0 gate |
-| Q13 | When does the repository and wiki become public? | At the M0 gate, once governance, licence and contribution guidelines are in place | M0 gate |
-| Q14 | Who rates learner signing to validate parameter-level feedback (FR-ISR-09)? | Deaf FinSL teachers recruited through the Finnish Association of the Deaf and interpreter-training programmes | Before v2.0 |
+| Q1 | Which recognition tiers belong in v1.0? | Fingerspelling plus at least 100 isolated signs; spotting in v2.0; continuous as research | M0 gate |
+| Q2 | Will the University of Jyväskylä and the Finnish Association of the Deaf allow commercial use of models trained on CFinSL, Signbank or Suvi? | Ask in phase 0; plan v1.0 as non-commercial either way | Before a commercial model |
+| Q3 | Which licences apply to the Kaggle ASL datasets, PopSign, ASL Citizen and OpenHands data? | Verify each; non-commercial terms are acceptable for v1.0 | M0 gate |
+| Q4 | Does CFinSL RES access cover training and releasing models, not only linguistic research? | Ask the Language Bank of Finland when applying | M0 gate |
+| Q5 | Which laptop defines the performance targets? | The maintainer's own laptop, named in the wiki | M0 gate |
+| Q6 | Is Finland-Swedish Sign Language in scope at any point? | Not in v1.0; the FinSSL part of CFinSL could support it later | v1.0 review |
+| Q7 | Is there a budget for GPU compute? | One consumer GPU or rented cloud GPUs for pretraining; fine-tuning fits on 24 GB (FR-TRN-01) | M0 gate |
+| Q8 | Project and package name | A neutral name without trademarks | M0 gate |
+| Q9 | Should face landmarks be included by default? | Yes for the model input (lips, brows, eyes only) | M1 gate |
+| Q10 | Which token and signer thresholds define the v1.0 vocabulary? | At least 20 tokens from at least 5 signers, revisited after the audit | M0 gate |
+| Q11 | Do share-alike or non-commercial terms of training data attach to model weights? | Treat as yes until the rights holders say otherwise (NFR-LIC-04) | Before the first model release |
+| Q12 | When do the repository and wiki become public? | When the licence and data-handling notes are in place, at the latest at the M1 gate | M0 gate |
 
 ### Assumptions
 
 - An ordinary front-facing RGB camera at 720p and 25–30 fps is available.
 - Users sign facing the camera, upper body visible, one signer in frame.
-- MediaPipe Holistic stays available under Apache 2.0 on all target platforms.
+- MediaPipe Holistic stays available under Apache 2.0.
 - Cross-lingual transfer from ASL and other sign languages improves FinSL accuracy, as reported for Icelandic Sign Language.
-- Community partners are willing to co-design and co-own data governance.
+- The public CFinSL release and Suomen Signbank stay available under their current licences.
 
 ## 15. References
 
@@ -707,7 +638,7 @@ Sources consulted for this draft, accessed December 2026.
 
 ## 16. Review record
 
-Version 0.2 is the result of seven review rounds, each by a reviewer taking one stakeholder's position, followed by a revision. The table lists the main findings and where each was resolved.
+This version results from eleven review rounds, each by a reviewer taking one position, followed by a revision. Rounds 1 to 7 produced version 0.2; rounds 8 to 11 rescoped it to version 0.3. The table lists the main findings and where each was resolved.
 
 | Round | Reviewer position | Key findings | Resolution |
 | --- | --- | --- | --- |
@@ -718,5 +649,9 @@ Version 0.2 is the result of seven review rounds, each by a reviewer taking one 
 | 5 | Public-service accessibility lead | Procurement needs compliance artefacts; AI Act transparency and AI literacy; ethics review of data collection; regulated-use boundary | NFR-PRIV-08 to 10; medical-use non-goal; R14 |
 | 6 | Researcher and community partners (JYU, Finnish Association of the Deaf) | Hidden test set needs a public dev split; baselines should include published models; persistent identifiers; corpus annotators would benefit from draft annotation; annotation convention not cited | FR-DAT-04/05, FR-EVA-03; protocol (11.2) with SPOTER and SL-GCN baselines and learning curves; adoption metrics include advisory-board approval (11.3); Salonen et al. (2019) cited |
 | 7 | Technical adversary (ML, data, engineering) | Landmark-backend drift; variable camera frame rates; fingerspelling transitions lost at low fps; no negative examples for abstention; calibration only in the studio; quantisation regressions; co-articulation gap; membership inference on weights | FR-CAP-07, FR-PRE-04, FR-FS-06; negative examples (8.3); in-the-wild calibration (NFR-ACC-05); on-device quantised regression gate (NFR-MNT-02); context stress test (11.2); R15–R17 |
+| 8 | Scope review against the reference ASL project | Text and interpreter fallbacks, deployer packs, accessibility studies, a service, platform SDKs and adoption metrics are application concerns beyond the reference project's layer | Fallback, accessibility, service and SDK requirements removed; scope comparison (5.1); integration as a non-goal (2) |
+| 9 | Solo maintainer | The plan assumed an advisory board, partners, paid contributors and a team, and carried a dated timeline | Stakeholders and risks sized for one maintainer (3, R10); release plan as gated phases without dates (12) |
+| 10 | Data realism | Recording 30+ volunteer signers and 12,000 clips is not realistic for one person, while CFinSL, Signbank and Suvi already hold many signers | Data plan rebuilt on existing corpora (8); vocabulary set by a data audit (8.4); v1.0 models non-commercial (7.6); consent, DPIA and recording-tool requirements removed |
+| 11 | Technical review of the rescoped plan | 300 signs at 65% top-1 is not supported by about 20 annotated signers; subgroup fairness bounds cannot be tested; phone targets need a test phone; SBOM, signing and membership-inference checks are oversized | At least 100 signs with lower minimums (7.1); per-signer reporting and grouped cross-validation (7.4, 11.2); phone numbers reported only (7.2); checksums only (7.5) |
 
-Findings that need a decision rather than a revision are recorded as Q11–Q14 in section 14.
+Findings that need a decision rather than a revision are recorded as open questions in section 14, mainly Q2, Q4 and Q10.
