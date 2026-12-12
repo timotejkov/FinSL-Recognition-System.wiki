@@ -1,6 +1,6 @@
 # FinSL Recognition System — Product Requirements Document
 
-Version 0.4 (draft) · 2026-12-12 · Product owner: Timotej
+Version 0.5 (draft) · 2026-12-12 · Product owner: Timotej
 
 ## 0. Document control
 
@@ -9,7 +9,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Field | Value |
 | --- | --- |
 | Document | FinSL Recognition System, Product Requirements Document |
-| Version | 0.4 |
+| Version | 0.5 |
 | Status | Draft |
 | Product owner | Timotej |
 | Licence of this document | CC BY 4.0 |
@@ -18,6 +18,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.5 | 2026-12-12 | Feasibility checks assigned to gates M0, M1 and M2; landmark-quality measure defined; privacy notice requirement corrected; CFinSL part 3 and pretraining licences listed |
 | 0.4 | 2026-12-12 | Data sources, test conditions, accuracy criteria and hardware requirements corrected |
 | 0.3 | 2026-12-12 | Scope limited to the recognition engine; training data taken from existing corpora |
 | 0.2 | 2026-12-12 | Requirements revised |
@@ -226,7 +227,7 @@ Requirements are grouped by pipeline stage. Priorities are M (Must), S (Should),
 | --- | --- | --- | --- |
 | FR-DAT-01 | A corpus importer shall convert CFinSL annotation files (ELAN) and video into labelled sign segments. It shall combine the annotation tiers of both hands, select the camera view of the annotated signer, and use the corpus gloss codes to separate lexical signs from pointing, depicting signs, gestures, numerals and fingerspelling. | M | UC7 |
 | FR-DAT-02 | A dictionary importer shall convert Suomen Signbank entries, and with permission Suvi and S-pot entries, into citation clips linked by Signbank ID, using the access route each owner provides. | M | UC7 |
-| FR-DAT-03 | An audit script shall report tokens and signers per sign, the number of fingerspelled tokens, video frame rate and resolution, and the share of frames with hands detected. | M | UC7 |
+| FR-DAT-03 | An audit script shall report tokens and signers per sign, the number of fingerspelled tokens, video frame rate and resolution, and the share of lexical-token frames in which the active hands are detected (section 9.3). | M | UC7 |
 | FR-DAT-04 | Every training set shall have a manifest that lists, for each clip, its source, source version, licence, signer ID and cross-validation fold. | M | UC6, UC7 |
 | FR-DAT-05 | Extracted landmarks shall be cached so that each video is processed once. | M | UC7 |
 | FR-TRN-01 | Training shall be reproducible from a tagged commit, a data manifest and a configuration file. | M | UC6 |
@@ -286,7 +287,7 @@ Training and evaluation (UC6, UC7) require one CUDA-capable GPU with 24 GB of me
 | --- | --- | --- |
 | NFR-PRIV-01 | The library and demo application shall process video locally, make no network calls during recognition, and collect no telemetry. | M |
 | NFR-PRIV-02 | Corpus video and landmarks derived from it are personal data. They shall be processed under the Language Bank of Finland's terms for each resource, stored privately, and not redistributed. | M |
-| NFR-PRIV-03 | Before corpus data is processed, a privacy notice for the project shall be published and linked to the Language Bank of Finland, as its terms require. | M |
+| NFR-PRIV-03 | Before corpus data is downloaded, a public privacy notice for the project shall be published, and its link and the project title submitted to the Language Bank of Finland. The Language Bank requires this of users of every resource that contains personal data, the public narratives included, and the GDPR applies to processing video of identifiable signers. | M |
 | NFR-PRIV-04 | Live test set and letter recordings shall be made only with each signer's written agreement, stored as landmarks without video, and not published. | M |
 | NFR-PRIV-05 | Released model bundles shall contain no corpus video and no corpus landmarks. | M |
 | NFR-PRIV-06 | Model cards shall state intended use, limitations and uses the models are not suited for: identifying people, recognising emotion, and decisions about people without human review. | M |
@@ -332,6 +333,7 @@ Sign models are trained on existing FinSL resources: the public CFinSL narrative
 | --- | --- | --- | --- |
 | CFinSL part 1, University of Jyväskylä ([Salonen et al., 2020](https://www.sign-lang.uni-hamburg.de/lrec/pub/20004.pdf)) | 21 signers recorded in 2014, about 14 hours: narratives (about 5 hours; retellings of comic strips, film clips and picture books) and conversations (about 9 hours). Over 107,000 tokens with ID-glosses linked to Signbank; gloss codes mark fingerspelling, pointing, depicting signs, gestures and numerals | Narratives: public, CC BY-NC-SA 4.0. Conversations: individual access rights for research, with a research plan approved by the university; the user becomes a data controller ([terms](https://www.kielipankki.fi/?p=30565)) | Narratives: main training source. Conversations: not used (Q2) |
 | CFinSL part 2 ([Language Bank of Finland, 2024](https://www.kielipankki.fi/news/new-resource-cfinsl-p2-and-license-updates)) | 12 further signers; narratives and conversations | Narratives public, conversations restricted, as in part 1 | Narratives, after the audit confirms their annotation |
+| CFinSL part 3 (Language Bank of Finland, 2025) | 12 further signers; narratives and conversations, without annotations | Narratives public, conversations restricted | Not used in v1.0: without annotations it provides no labelled signs |
 | [Suomen Signbank](https://signbank.csc.fi/) | About 3,000 signs with citation video, ID-gloss and Finnish and Swedish equivalents ([compendium](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/finnishsignbank.html)) | Public, CC BY-NC-SA 4.0 | Class IDs and equivalents; one citation clip per sign for training |
 | [Suvi dictionary](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/suvi.html), Finnish Association of the Deaf | About 1,200 signs with citation videos and example sentences | No licence stated; permission required | Citation clips for training, if permitted |
 | [S-pot](https://research.cs.aalto.fi/cbir/data/s-pot/) ([Viitaniemi et al., 2014](https://aclanthology.org/L14-1377/)) | 5,539 Suvi video clips with the frames of target signs marked by a native signer | For research, on request from the Finnish Association of the Deaf | Further labelled sign occurrences, if permitted; benchmark for v2.0 spotting |
@@ -340,16 +342,16 @@ The narratives' share of the 107,000 tokens is not published; by duration it is 
 
 ### 8.2 Pretraining sources
 
-| Dataset | Content | Use |
-| --- | --- | --- |
-| Google Isolated Sign Language Recognition (Kaggle), from [PopSign ASL](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html) | 250 ASL signs from 47 signers, distributed as MediaPipe landmarks | Pretraining the isolated-sign model |
-| [ASL Citizen](https://arxiv.org/abs/2304.05934v2) | 83,399 videos of 2,731 ASL signs from 52 signers | Pretraining the isolated-sign model; the source used in the Icelandic study |
+| Dataset | Content | Licence | Use |
+| --- | --- | --- | --- |
+| Google Isolated Sign Language Recognition (Kaggle), from [PopSign ASL](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html) | 250 ASL signs from 47 signers, distributed as MediaPipe landmarks | CC BY 4.0, commercial use allowed ([PopSign ASL v1.0](https://signdata.cc.gatech.edu/view/datasets/popsign_v1_0/index.html)) | Pretraining the isolated-sign model |
+| [ASL Citizen](https://arxiv.org/abs/2304.05934v2) | 83,399 videos of 2,731 ASL signs from 52 signers | [Microsoft Research licence](https://www.microsoft.com/en-us/research/project/asl-citizen/dataset-license/): non-commercial research use; release of trained weights is not addressed | Pretraining only if the owner confirms that trained weights may be released (Q3); the source used in the Icelandic study |
 
 The licence of each dataset shall allow release of weights trained on it (Q3). Landmark files produced with an earlier MediaPipe version shall be mapped to the landmark subset of FR-PRE-03 (section 9.3).
 
 ### 8.3 Building the training set
 
-1. **Access.** Download the public CFinSL narratives and Signbank data, publish the privacy notice (NFR-PRIV-03), and request Suvi and S-pot from the Finnish Association of the Deaf.
+1. **Access.** Publish the privacy notice and submit it to the Language Bank (NFR-PRIV-03), then download the public CFinSL narratives and Signbank data, and request Suvi and S-pot from the Finnish Association of the Deaf.
 2. **Import.** Convert annotations and video to labelled sign segments (FR-DAT-01) and dictionary entries to citation clips (FR-DAT-02).
 3. **Landmarks.** Extract landmarks once from every segment and cache them (FR-DAT-05).
 4. **Audit.** Run the audit (FR-DAT-03) and apply the phase 0 decisions (section 9.3).
@@ -428,18 +430,18 @@ The upper row is the engine that v1.0 ships; the lower row is how its models are
 | Data tooling | Corpus and dictionary importers, audit, landmark cache, manifests | Python |
 | Training and evaluation | Pretraining, fine-tuning, metrics, model cards | PyTorch, configuration files |
 
-### 9.3 Phase 0 checks
+### 9.3 Feasibility checks
 
-Six checks in phase 0 decide whether the plan proceeds as written. Thresholds marked \* are assumptions.
+Six checks decide whether the plan proceeds as written. The four phase 0 checks are decided at the M0 gate, the transfer-learning check at the M1 gate and the test-signer check at the M2 gate. Thresholds marked \* are assumptions.
 
-| Check | Measures | Decision |
-| --- | --- | --- |
-| Data audit | Lexical signs meeting the section 8.4 thresholds in the public narratives; corpus video frame rate, resolution and camera views | Sets the model frame rate. Fewer than 30 candidate signs: add S-pot and Suvi data if permitted; still fewer than 30: stop and revise the plan |
-| Landmark quality on corpus video | Share of token frames in which the signing hands are detected | Under 80%\*: test separate hand tracking on cropped video; if that also fails, corpus tokens cannot be used and the plan is revised |
-| Minimum-hardware benchmark | Frame rate and response time of the landmark backend on the minimum hardware | Below NFR-PERF-02: use a lighter backend configuration, or raise the minimum hardware |
-| Landmark compatibility | Landmark points shared by the Holistic Landmarker output and the pretraining landmark files | Fixes the landmark subset of FR-PRE-03 |
-| Transfer-learning check | Cross-validated top-5 accuracy against vocabulary size and tokens per sign, with and without pretraining | Estimates N for the vocabulary rule; revises the section 8.4 thresholds |
-| Test signers | Fluent signers willing to record the live test set | Fewer than 3: the release waits |
+| Check | Gate | Measures | Decision |
+| --- | --- | --- | --- |
+| Data audit | M0 | Lexical signs meeting the section 8.4 thresholds in the public narratives; corpus video frame rate, resolution and camera views | Sets the model frame rate. Fewer than 30 candidate signs: add S-pot and Suvi data if permitted; still fewer than 30: stop and revise the plan |
+| Landmark quality on corpus video | M0 | Share of frames of lexical sign tokens in which every hand that the annotation marks as active is detected | Under 80%\*: test separate hand tracking on cropped video; if that also fails, corpus tokens cannot be used and the plan is revised |
+| Minimum-hardware benchmark | M0 | Frame rate and response time of the landmark backend on the minimum hardware | Below NFR-PERF-02: use a lighter backend configuration, or raise the minimum hardware |
+| Landmark compatibility | M0 | Landmark points shared by the Holistic Landmarker output and the pretraining landmark files | Fixes the landmark subset of FR-PRE-03 |
+| Transfer-learning check | M1 | Cross-validated top-5 accuracy against vocabulary size and tokens per sign, with and without pretraining | Estimates N for the vocabulary rule; revises the section 8.4 thresholds |
+| Test signers | M2 | Fluent signers willing to record the live test set | Fewer than 3: the release waits |
 
 ## 10. Library API and model artefacts
 
@@ -526,14 +528,14 @@ Version 1.0 is reached through four phases, each closed by a gate.
 
 | Phase | Deliverables | Gate |
 | --- | --- | --- |
-| M0 Foundation (phase 0) | CFinSL narratives, Signbank, privacy notice; importers, landmark cache, data audit; six phase 0 checks (section 9.3) | All phase 0 checks pass; 30+ candidate signs |
-| M1 Sign model (phase 1) | ASL pretraining, fine-tuning on CFinSL tokens; dictionary clips added to training; cross-validation by signer | Cross-validated top 5 supports 30+ signs |
+| M0 Foundation (phase 0) | CFinSL narratives, Signbank, privacy notice; importers, landmark cache, data audit; four phase 0 checks (section 9.3) | All phase 0 checks pass; 30+ candidate signs |
+| M1 Sign model (phase 1) | ASL pretraining, fine-tuning on CFinSL tokens; dictionary clips added to training; transfer-learning check (section 9.3) | Cross-validated top 5 supports 30+ signs |
 | M2 Live recognition (phase 2) | Library API, demo application, capture mode; live test set and letter samples recorded; letter model; start and end detection | Top 5 ≥ 90% on live test set for 30+ signs |
 | **M3 Version 1.0 (phase 3)** | ONNX export, test vectors, parity tests; Python package, model cards; fold definitions and scripts published | All Must criteria met with the released model |
 | v2.0 Scale (phase 4) | Sign spotting (CFinSL, S-pot); fingerspelled words, larger vocabulary; platform SDKs (Web, Android, iOS) | Spotting targets set at the v1.0 review |
 | v3.0 Continuous (research track) | Continuous recognition of sign sequences; self-supervised FinSL pretraining; groundwork for translation | Research go / no-go on FinSL data volume |
 
-A phase ends when its gate criteria are met. When a phase 0 check fails, the decision in section 9.3 applies.
+A phase ends when its gate criteria are met. The M0 gate is decided by the four phase 0 checks and a count of at least 30 candidate signs; the transfer-learning check is decided at the M1 gate and the test-signer check at the M2 gate. When a check fails, its decision in section 9.3 applies.
 
 ## 13. Risks
 
@@ -546,10 +548,10 @@ The largest risks are that corpus data does not transfer to live isolated signs,
 | R3 | The public narratives hold too few lexical signs with enough tokens | Medium | High | S-pot and Suvi data; lower thresholds; smaller vocabulary | Data audit finds fewer than 30 candidates |
 | R4 | Hand landmarks cannot be extracted reliably from corpus video | Medium | High | Landmark-quality check; hand tracking on cropped video | Check below its threshold |
 | R5 | Fewer than 3 fluent signers are available for the live test set | Medium | High | Short recording sessions at the signer's own computer; ask Deaf associations to pass on the request | Fewer than 3 at the M2 gate |
-| R6 | Pretraining on ASL helps less than in the Icelandic study | Medium | Medium | Compare with and without pretraining in phase 0; add other sign-language datasets | Gain under 5 points |
+| R6 | Pretraining on ASL helps less than in the Icelandic study | Medium | Medium | Compare with and without pretraining in the transfer-learning check; add other sign-language datasets | Gain under 5 points |
 | R7 | The minimum hardware cannot sustain 20 frames per second | Medium | Medium | Lighter backend configuration; raise the minimum hardware | Benchmark below NFR-PERF-02 |
 | R8 | Permission for Suvi or S-pot is refused or slow | Medium | Medium | The plan requires only the public narratives and Signbank | No answer at the M0 gate |
-| R9 | Licences of pretraining datasets do not allow release of trained weights | Medium | Medium | Verify before use (Q3); pretrain only on datasets that allow it | Licence check |
+| R9 | Licences of pretraining datasets do not allow release of trained weights | Medium | Medium | Pretrain on the Kaggle data, whose licence allows it; add ASL Citizen only if its owner confirms (Q3) | Licence check |
 | R10 | Models are used for purposes they are not suited to, such as replacing an interpreter | Medium | Medium | Model cards state intended use and limits (NFR-PRIV-06); "unknown" below the threshold | Reports of such use |
 | R11 | Corpus data is copied, shared or kept beyond the terms | Low | High | Private storage; manifest entry for every clip; deletion when access ends | Any incident |
 | R12 | MediaPipe changes its API, models or licence | Low | Medium | Pinned versions; backend version declared per model bundle (FR-CAP-05) | New release |
@@ -564,7 +566,7 @@ The largest risks are that corpus data does not transfer to live isolated signs,
 | --- | --- | --- | --- |
 | Q1 | Will the University of Jyväskylä and the Finnish Association of the Deaf allow commercial use of models trained on their data? | Ask; v1.0 is non-commercial either way | Before a commercial model |
 | Q2 | Should restricted CFinSL conversations be applied for? | No. It requires an approved research plan, and release of models trained on it is not covered by the published terms | M0 gate |
-| Q3 | Which pretraining datasets allow release of weights trained on them? | Verify each licence; use only those that do | M0 gate |
+| Q3 | May weights pretrained on ASL Citizen be released? | Ask Microsoft Research; until it confirms, pretrain on the Kaggle data only | M1 gate |
 | Q4 | Do the non-commercial and share-alike terms of the training data apply to model weights? | Treat as yes | Before the first model release |
 | Q5 | Is the minimum hardware in section 7.2 the right class for the intended integrations? | Yes, unless the phase 0 benchmark fails | M0 gate |
 | Q6 | Project and package name | A neutral name free of trademarks | M0 gate |
@@ -597,7 +599,7 @@ Accessed December 2026.
 ### Finnish Sign Language resources
 
 - Salonen, Kronqvist & Jantunen (2020). *The Corpus of Finnish Sign Language.* [LREC sign-lang workshop](https://www.sign-lang.uni-hamburg.de/lrec/pub/20004.pdf)
-- Language Bank of Finland. *Corpus of Finnish Sign Language.* [kielipankki.fi/corpora/cfinsl](https://www.kielipankki.fi/corpora/cfinsl/); [part 2 release and licence updates](https://www.kielipankki.fi/news/new-resource-cfinsl-p2-and-license-updates); [data protection terms for the conversations](https://www.kielipankki.fi/?p=30565)
+- Language Bank of Finland. *Corpus of Finnish Sign Language.* [kielipankki.fi/corpora/cfinsl](https://www.kielipankki.fi/corpora/cfinsl/); [part 2 release and licence updates](https://www.kielipankki.fi/news/new-resource-cfinsl-p2-and-license-updates); [part 3 release](https://www.kielipankki.fi/news/new-resource-the-corpus-of-finnish-sign-language-part-3-cfinsl-p3/); [privacy notice instructions](https://www.kielipankki.fi/support/privacy-notice-instructions-for-researchers/); [data protection terms for the conversations](https://www.kielipankki.fi/?p=30565)
 - Sign Language Dataset Compendium: [CFinSL](https://www.sign-lang.uni-hamburg.de/lr/compendium/corpus/cfinsl.html), [Finnish Signbank](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/finnishsignbank.html), [Suvi](https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/suvi.html)
 - *Suomen Signbank.* [signbank.csc.fi](https://signbank.csc.fi/)
 - Viitaniemi, Jantunen, Savolainen, Karppa & Laaksonen (2014). *S-pot: a benchmark in spotting signs within continuous signing.* [ACL Anthology](https://aclanthology.org/L14-1377/); [data page](https://research.cs.aalto.fi/cbir/data/s-pot/)
