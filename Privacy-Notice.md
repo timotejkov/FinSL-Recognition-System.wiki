@@ -1,0 +1,105 @@
+# Privacy Notice
+
+FinSL Recognition System · Version 1.0 · 2026-12-12
+
+*Suomeksi alla.*
+
+This notice describes how the FinSL Recognition System project processes personal data in sign language video, under Articles 13 and 14 of the EU General Data Protection Regulation (GDPR).
+
+## 1. Controller
+
+Timotej Kovacic, maintainer of the FinSL Recognition System project.
+Contact: timotej@kovacic.pro
+
+## 2. Project and purpose
+
+The project develops open-source software that recognises Finnish Sign Language (FinSL) signs and fingerspelled letters from an ordinary camera. Personal data is processed to train and evaluate recognition models and to measure their accuracy for people whose signing was not used in training.
+
+## 3. Personal data and its sources
+
+| Data | Source | Who it concerns |
+| --- | --- | --- |
+| Video of signers; annotations and translations; signer codes; background information given by the signers (age group, gender, region of residence, handedness) | Corpus of Finnish Sign Language (CFinSL), public elicited narratives parts 1 and 2, University of Jyväskylä, distributed by the Language Bank of Finland under CC BY-NC-SA 4.0 | Signers recorded in the corpus |
+| Dictionary video of signers | Suomen Signbank (CC BY-NC-SA 4.0); with the rights holder's permission, the Suvi dictionary and the S-pot benchmark of the Finnish Association of the Deaf | Signers shown in the dictionaries |
+| Body, hand and face landmark coordinates computed from that video | Derived by the project | The same signers |
+| Landmark recordings of test signers and letter samples | Recorded by the project with each person's written agreement, without video | People who agree to take part |
+
+The project collects no names or contact details of the people in the corpus or dictionaries, and no information about them beyond what the sources above contain. It does not use the data to identify people, recognise emotions or infer personal characteristics.
+
+## 4. Legal basis
+
+- Corpus and dictionary data: the controller's legitimate interest in developing and evaluating sign language recognition (GDPR Article 6(1)(f)). The signers in the corpus have given their explicit consent to publication of the data under CC BY-NC-SA 4.0 and to its processing by users in any country; the processing stays within those terms and does not identify anyone.
+- Test signer and letter recordings: the person's consent (Article 6(1)(a)), which can be withdrawn at any time.
+
+Landmarks are not used to identify people and are therefore not processed as biometric data within the meaning of Article 9.
+
+## 5. Recipients and transfers
+
+Video and landmarks are processed only on the controller's own computers in the European Union. They are not shared, published or transferred outside the EU or EEA. Published software and trained model files contain no video and no landmarks from the corpus, the dictionaries or the test recordings.
+
+## 6. Retention
+
+Corpus and dictionary data, and landmarks derived from them, are kept while the project uses them under the terms of their licences and are deleted when that use ends or the licence no longer allows it. Test signer and letter recordings are kept until the person withdraws consent or the project ends.
+
+## 7. Your rights
+
+You have the right to request access to, rectification or erasure of your personal data, to restrict or object to its processing, and to withdraw consent where processing is based on consent. Because the project holds no names or contact details of the people in the corpus, it may need information from you to find the data that concerns you (Article 11). Requests go to the contact in section 1.
+
+You have the right to lodge a complaint with the Data Protection Ombudsman of Finland, [tietosuoja.fi](https://tietosuoja.fi/en/home).
+
+## 8. Changes
+
+Changes to this notice are published on this page with a new version number and date.
+
+---
+
+# Tietosuojailmoitus
+
+FinSL Recognition System · Versio 1.0 · 12.12.2026
+
+Tässä ilmoituksessa kerrotaan, miten FinSL Recognition System -hanke käsittelee viittomakielisessä videossa olevia henkilötietoja EU:n yleisen tietosuoja-asetuksen 13 ja 14 artiklan mukaisesti.
+
+## 1. Rekisterinpitäjä
+
+Timotej Kovacic, FinSL Recognition System -hankkeen ylläpitäjä.
+Yhteystieto: timotej@kovacic.pro
+
+## 2. Hanke ja käsittelyn tarkoitus
+
+Hanke kehittää avoimen lähdekoodin ohjelmistoa, joka tunnistaa suomalaisen viittomakielen viittomia ja sormitettuja kirjaimia tavallisen kameran kuvasta. Henkilötietoja käsitellään tunnistusmallien kouluttamiseen ja arviointiin sekä niiden tarkkuuden mittaamiseen henkilöillä, joiden viittomista ei ole käytetty koulutuksessa.
+
+## 3. Henkilötiedot ja niiden lähteet
+
+| Tiedot | Lähde | Keitä tiedot koskevat |
+| --- | --- | --- |
+| Viittojien video; annotaatiot ja käännökset; viittojakoodit; viittojien antamat taustatiedot (ikäryhmä, sukupuoli, asuinalue, kätisyys) | Suomen viittomakielten korpus (CFinSL), julkiset kerronta-aineistot osat 1 ja 2, Jyväskylän yliopisto, Kielipankin jakelema, CC BY-NC-SA 4.0 | Korpukseen tallennetut viittojat |
+| Sanakirjojen viittojavideot | Suomen Signbank (CC BY-NC-SA 4.0); oikeudenhaltijan luvalla Kuurojen Liiton Suvi-sanakirja ja S-pot-aineisto | Sanakirjoissa esiintyvät viittojat |
+| Videosta lasketut kehon, käsien ja kasvojen maamerkkikoordinaatit | Hankkeen johtamat tiedot | Samat viittojat |
+| Testiviittojien ja kirjainnäytteiden maamerkkitallenteet | Hankkeen tallentamat, kunkin henkilön kirjallisella suostumuksella, ilman videota | Osallistumaan suostuneet henkilöt |
+
+Hanke ei kerää korpuksessa tai sanakirjoissa esiintyvien henkilöiden nimiä tai yhteystietoja eikä muita tietoja heistä kuin edellä mainituissa lähteissä olevat. Tietoja ei käytetä henkilöiden tunnistamiseen, tunteiden tunnistamiseen eikä henkilökohtaisten ominaisuuksien päättelyyn.
+
+## 4. Käsittelyn oikeusperuste
+
+- Korpus- ja sanakirja-aineistot: rekisterinpitäjän oikeutettu etu kehittää ja arvioida viittomakielen tunnistusta (tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta). Korpuksen viittojat ovat antaneet nimenomaisen suostumuksensa aineiston avoimeen julkaisemiseen CC BY-NC-SA 4.0 -lisenssillä ja sen käsittelyyn missä maassa tahansa; käsittely pysyy näiden ehtojen rajoissa eikä ketään tunnisteta.
+- Testiviittojien ja kirjainnäytteiden tallenteet: henkilön suostumus (6 artiklan 1 kohdan a alakohta), jonka voi peruuttaa milloin tahansa.
+
+Maamerkkejä ei käytetä henkilöiden tunnistamiseen, joten niitä ei käsitellä 9 artiklassa tarkoitettuina biometrisinä tietoina.
+
+## 5. Vastaanottajat ja siirrot
+
+Videota ja maamerkkejä käsitellään vain rekisterinpitäjän omilla tietokoneilla Euroopan unionissa. Niitä ei luovuteta, julkaista eikä siirretä EU:n tai ETA:n ulkopuolelle. Julkaistu ohjelmisto ja koulutetut mallitiedostot eivät sisällä korpuksen, sanakirjojen tai testitallenteiden videota eikä maamerkkejä.
+
+## 6. Säilytysaika
+
+Korpus- ja sanakirja-aineistot sekä niistä johdetut maamerkit säilytetään niin kauan kuin hanke käyttää niitä lisenssiensä ehtojen mukaisesti, ja ne poistetaan, kun käyttö päättyy tai lisenssi ei sitä enää salli. Testiviittojien ja kirjainnäytteiden tallenteet säilytetään, kunnes henkilö peruuttaa suostumuksensa tai hanke päättyy.
+
+## 7. Oikeutesi
+
+Sinulla on oikeus pyytää pääsyä tietoihisi, niiden oikaisemista tai poistamista, rajoittaa niiden käsittelyä tai vastustaa sitä sekä peruuttaa suostumuksesi, kun käsittely perustuu suostumukseen. Koska hankkeella ei ole korpuksessa esiintyvien henkilöiden nimiä tai yhteystietoja, se voi tarvita sinulta tietoja löytääkseen sinua koskevat tiedot (11 artikla). Pyynnöt lähetetään kohdassa 1 mainittuun yhteystietoon.
+
+Sinulla on oikeus tehdä valitus tietosuojavaltuutetulle, [tietosuoja.fi](https://tietosuoja.fi).
+
+## 8. Muutokset
+
+Tähän ilmoitukseen tehdyt muutokset julkaistaan tällä sivulla uudella versionumerolla ja päivämäärällä.
