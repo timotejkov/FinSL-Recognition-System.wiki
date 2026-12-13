@@ -1,6 +1,6 @@
 # Privacy Notice
 
-FinSL Recognition System · Version 1.0 · 2026-12-12
+FinSL Recognition System · Version 1.1 · 2026-12-13
 
 *Suomeksi alla.*
 
@@ -21,6 +21,7 @@ The project develops open-source software that recognises Finnish Sign Language 
 | --- | --- | --- |
 | Video of signers; annotations and translations; signer codes; background information given by the signers (age group, gender, region of residence, handedness) | Corpus of Finnish Sign Language (CFinSL), public elicited narratives parts 1 and 2, University of Jyväskylä, distributed by the Language Bank of Finland under CC BY-NC-SA 4.0 | Signers recorded in the corpus |
 | Dictionary video of signers | Suomen Signbank (CC BY-NC-SA 4.0); with the rights holder's permission, the Suvi dictionary and the S-pot benchmark of the Finnish Association of the Deaf | Signers shown in the dictionaries |
+| Video of people talking and gesturing in public lectures, political speeches and one clinical role-play interview, used as examples of people who are not signing | GESRes (Gesture Exploration and Synthesis Resource; Hensel, Cheng and Marsella 2025, Scientific Data, doi:10.1038/s41597-025-06020-6), OSF doi:10.17605/OSF.IO/9ZKFM, CC BY-NC-SA 4.0; only the videos the dataset licenses for reuse; only landmarks are derived, processed on the same computers | Speakers shown in those videos |
 | Body, hand and face landmark coordinates computed from that video | Derived by the project | The same signers |
 | Landmark recordings of test signers and letter samples | Recorded by the project with each person's written agreement, without video | People who agree to take part |
 
@@ -55,7 +56,7 @@ Changes to this notice are published on this page with a new version number and 
 
 # Tietosuojailmoitus
 
-FinSL Recognition System · Versio 1.0 · 12.12.2026
+FinSL Recognition System · Versio 1.1 · 13.12.2026
 
 Tässä ilmoituksessa kerrotaan, miten FinSL Recognition System -hanke käsittelee viittomakielisessä videossa olevia henkilötietoja EU:n yleisen tietosuoja-asetuksen 13 ja 14 artiklan mukaisesti.
 
@@ -74,6 +75,7 @@ Hanke kehittää avoimen lähdekoodin ohjelmistoa, joka tunnistaa suomalaisen vi
 | --- | --- | --- |
 | Viittojien video; annotaatiot ja käännökset; viittojakoodit; viittojien antamat taustatiedot (ikäryhmä, sukupuoli, asuinalue, kätisyys) | Suomen viittomakielten korpus (CFinSL), julkiset kerronta-aineistot osat 1 ja 2, Jyväskylän yliopisto, Kielipankin jakelema, CC BY-NC-SA 4.0 | Korpukseen tallennetut viittojat |
 | Sanakirjojen viittojavideot | Suomen Signbank (CC BY-NC-SA 4.0); oikeudenhaltijan luvalla Kuurojen Liiton Suvi-sanakirja ja S-pot-aineisto | Sanakirjoissa esiintyvät viittojat |
+| Julkisten luentojen, poliittisten puheiden ja yhden kliinisen roolipelihaastattelun video puhuvista ja elehtivistä ihmisistä; käytetään esimerkkeinä ihmisistä, jotka eivät viito | GESRes (Gesture Exploration and Synthesis Resource; Hensel, Cheng ja Marsella 2025, Scientific Data, doi:10.1038/s41597-025-06020-6), OSF doi:10.17605/OSF.IO/9ZKFM, CC BY-NC-SA 4.0; vain videot, joiden uudelleenkäytön aineisto lisensoi; niistä johdetaan vain maamerkit, käsittely samoilla tietokoneilla | Videoissa esiintyvät puhujat |
 | Videosta lasketut kehon, käsien ja kasvojen maamerkkikoordinaatit | Hankkeen johtamat tiedot | Samat viittojat |
 | Testiviittojien ja kirjainnäytteiden maamerkkitallenteet | Hankkeen tallentamat, kunkin henkilön kirjallisella suostumuksella, ilman videota | Osallistumaan suostuneet henkilöt |
 
