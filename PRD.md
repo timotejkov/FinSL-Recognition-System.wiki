@@ -1,6 +1,6 @@
 # FinSL Recognition System — Product Requirements Document
 
-Version 0.5 (draft) · 2026-12-12 · Product owner: Timotej
+Version 0.6 (draft) · 2026-12-13 · Product owner: Timotej
 
 ## 0. Document control
 
@@ -9,7 +9,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Field | Value |
 | --- | --- |
 | Document | FinSL Recognition System, Product Requirements Document |
-| Version | 0.5 |
+| Version | 0.6 |
 | Status | Draft |
 | Product owner | Timotej |
 | Licence of this document | CC BY 4.0 |
@@ -18,6 +18,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.6 | 2026-12-13 | Model licence fixed as CC BY-NC-SA 4.0; minimum-hardware benchmark decided at the M1 gate |
 | 0.5 | 2026-12-12 | Feasibility checks assigned to gates M0, M1 and M2; landmark-quality measure defined; privacy notice requirement corrected; CFinSL part 3 and pretraining licences listed |
 | 0.4 | 2026-12-12 | Data sources, test conditions, accuracy criteria and hardware requirements corrected |
 | 0.3 | 2026-12-12 | Scope limited to the recognition engine; training data taken from existing corpora |
@@ -75,7 +76,7 @@ Version 1.0 delivers an engine that recognises isolated FinSL signs and single f
 - **Application and service integration.** User interfaces, platform SDKs (Web, Android, iOS) and hosted services are built later on the library and exported models.
 - **Continuous signing.** Sign spotting, fingerspelled words, continuous recognition and translation into Finnish are later tiers (section 5).
 - **New training data collection.** FinSL sign models are trained on existing corpora and dictionaries. Recording is limited to a live test set and letter samples (section 8.5).
-- **Commercially usable models.** All existing FinSL data is licensed for non-commercial use; a commercial model requires permission from the rights holders (R1).
+- **Commercially usable models.** All existing FinSL data is licensed for non-commercial use, and models trained on it are released under CC BY-NC-SA 4.0 (NFR-LIC-02).
 - **Sign generation or avatars.**
 - **Finland-Swedish Sign Language** and **tactile signing.**
 - **Identifying or profiling people.** No signer identification, emotion recognition or inference of personal characteristics.
@@ -432,13 +433,13 @@ The upper row is the engine that v1.0 ships; the lower row is how its models are
 
 ### 9.3 Feasibility checks
 
-Six checks decide whether the plan proceeds as written. The four phase 0 checks are decided at the M0 gate, the transfer-learning check at the M1 gate and the test-signer check at the M2 gate. Thresholds marked \* are assumptions.
+Six checks decide whether the plan proceeds as written. The data audit, landmark-quality and landmark-compatibility checks are decided at the M0 gate, the minimum-hardware benchmark and the transfer-learning check at the M1 gate, and the test-signer check at the M2 gate. Thresholds marked \* are assumptions.
 
 | Check | Gate | Measures | Decision |
 | --- | --- | --- | --- |
 | Data audit | M0 | Lexical signs meeting the section 8.4 thresholds in the public narratives; corpus video frame rate, resolution and camera views | Sets the model frame rate. Fewer than 30 candidate signs: add S-pot and Suvi data if permitted; still fewer than 30: stop and revise the plan |
 | Landmark quality on corpus video | M0 | Share of frames of lexical sign tokens in which every hand that the annotation marks as active is detected | Under 80%\*: test separate hand tracking on cropped video; if that also fails, corpus tokens cannot be used and the plan is revised |
-| Minimum-hardware benchmark | M0 | Frame rate and response time of the landmark backend on the minimum hardware | Below NFR-PERF-02: use a lighter backend configuration, or raise the minimum hardware |
+| Minimum-hardware benchmark | M1 | Frame rate and response time of the landmark backend on the minimum hardware | Below NFR-PERF-02: use a lighter backend configuration, or raise the minimum hardware |
 | Landmark compatibility | M0 | Landmark points shared by the Holistic Landmarker output and the pretraining landmark files | Fixes the landmark subset of FR-PRE-03 |
 | Transfer-learning check | M1 | Cross-validated top-5 accuracy against vocabulary size and tokens per sign, with and without pretraining | Estimates N for the vocabulary rule; revises the section 8.4 thresholds |
 | Test signers | M2 | Fluent signers willing to record the live test set | Fewer than 3: the release waits |
@@ -528,22 +529,21 @@ Version 1.0 is reached through four phases, each closed by a gate.
 
 | Phase | Deliverables | Gate |
 | --- | --- | --- |
-| M0 Foundation (phase 0) | CFinSL narratives, Signbank, privacy notice; importers, landmark cache, data audit; four phase 0 checks (section 9.3) | All phase 0 checks pass; 30+ candidate signs |
-| M1 Sign model (phase 1) | ASL pretraining, fine-tuning on CFinSL tokens; dictionary clips added to training; transfer-learning check (section 9.3) | Cross-validated top 5 supports 30+ signs |
+| M0 Foundation (phase 0) | CFinSL narratives, Signbank, privacy notice; importers, landmark cache, data audit; data audit, landmark-quality and landmark-compatibility checks; landmark backend benchmarked on available hardware (section 9.3) | Data audit, landmark-quality and landmark-compatibility checks pass; 30+ candidate signs |
+| M1 Sign model (phase 1) | ASL pretraining, fine-tuning on CFinSL tokens; dictionary clips added to training; transfer-learning check; minimum-hardware benchmark (section 9.3) | Cross-validated top 5 supports 30+ signs; minimum-hardware benchmark passes |
 | M2 Live recognition (phase 2) | Library API, demo application, capture mode; live test set and letter samples recorded; letter model; start and end detection | Top 5 ≥ 90% on live test set for 30+ signs |
 | **M3 Version 1.0 (phase 3)** | ONNX export, test vectors, parity tests; Python package, model cards; fold definitions and scripts published | All Must criteria met with the released model |
 | v2.0 Scale (phase 4) | Sign spotting (CFinSL, S-pot); fingerspelled words, larger vocabulary; platform SDKs (Web, Android, iOS) | Spotting targets set at the v1.0 review |
 | v3.0 Continuous (research track) | Continuous recognition of sign sequences; self-supervised FinSL pretraining; groundwork for translation | Research go / no-go on FinSL data volume |
 
-A phase ends when its gate criteria are met. The M0 gate is decided by the four phase 0 checks and a count of at least 30 candidate signs; the transfer-learning check is decided at the M1 gate and the test-signer check at the M2 gate. When a check fails, its decision in section 9.3 applies.
+A phase ends when its gate criteria are met. The M0 gate is decided by the data audit, landmark-quality and landmark-compatibility checks and a count of at least 30 candidate signs; the minimum-hardware benchmark and the transfer-learning check are decided at the M1 gate and the test-signer check at the M2 gate. When a check fails, its decision in section 9.3 applies.
 
 ## 13. Risks
 
-The largest risks are that corpus data does not transfer to live isolated signs, that the public data supports too few signs, and that all FinSL data is non-commercial.
+The largest risks are that corpus data does not transfer to live isolated signs and that the public data supports too few signs.
 
 | ID | Risk | Likelihood | Impact | Mitigation | Trigger |
 | --- | --- | --- | --- | --- | --- |
-| R1 | All FinSL data is non-commercial, so v1.0 models cannot be used in commercial products | High | High | Release v1.0 weights as non-commercial; ask the University of Jyväskylä and the Finnish Association of the Deaf for commercial terms (Q1) | Before the first model release |
 | R2 | Models trained on tokens from continuous signing do not recognise isolated signs at a webcam | High | High | Citation clips in training; augmentation of speed, scale and rest frames; the live test set measures the gap | Live top-5 more than 15 points below cross-validation |
 | R3 | The public narratives hold too few lexical signs with enough tokens | Medium | High | S-pot and Suvi data; lower thresholds; smaller vocabulary | Data audit finds fewer than 30 candidates |
 | R4 | Hand landmarks cannot be extracted reliably from corpus video | Medium | High | Landmark-quality check; hand tracking on cropped video | Check below its threshold |
@@ -564,11 +564,9 @@ The largest risks are that corpus data does not transfer to live isolated signs,
 
 | ID | Question | Proposed answer | Needed by |
 | --- | --- | --- | --- |
-| Q1 | Will the University of Jyväskylä and the Finnish Association of the Deaf allow commercial use of models trained on their data? | Ask; v1.0 is non-commercial either way | Before a commercial model |
 | Q2 | Should restricted CFinSL conversations be applied for? | No. It requires an approved research plan, and release of models trained on it is not covered by the published terms | M0 gate |
 | Q3 | May weights pretrained on ASL Citizen be released? | Ask Microsoft Research; until it confirms, pretrain on the Kaggle data only | M1 gate |
-| Q4 | Do the non-commercial and share-alike terms of the training data apply to model weights? | Treat as yes | Before the first model release |
-| Q5 | Is the minimum hardware in section 7.2 the right class for the intended integrations? | Yes, unless the phase 0 benchmark fails | M0 gate |
+| Q5 | Is the minimum hardware in section 7.2 the right class for the intended integrations? | Yes, unless the minimum-hardware benchmark fails | M1 gate |
 | Q6 | Project and package name | A neutral name free of trademarks | M0 gate |
 | Q7 | When do the repository and wiki become public? | With the first model release at the latest | M1 gate |
 
