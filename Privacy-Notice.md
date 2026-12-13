@@ -29,7 +29,7 @@ The project collects no names or contact details of the people in the corpus or 
 
 ## 4. Legal basis
 
-- Corpus and dictionary data: the controller's legitimate interest in developing and evaluating sign language recognition (GDPR Article 6(1)(f)). The signers in the corpus have given their explicit consent to publication of the data under CC BY-NC-SA 4.0 and to its processing by users in any country; the processing stays within those terms and does not identify anyone.
+- Corpus, dictionary and GESRes data: the controller's legitimate interest in developing and evaluating sign language recognition (GDPR Article 6(1)(f)). The signers in the corpus have given their explicit consent to publication of the data under CC BY-NC-SA 4.0 and to its processing by users in any country; the processing stays within those terms and does not identify anyone.
 - Test signer and letter recordings: the person's consent (Article 6(1)(a)), which can be withdrawn at any time.
 
 Landmarks are not used to identify people and are therefore not processed as biometric data within the meaning of Article 9.
@@ -40,7 +40,7 @@ Video and landmarks are processed only on the controller's own computers in the 
 
 ## 6. Retention
 
-Corpus and dictionary data, and landmarks derived from them, are kept while the project uses them under the terms of their licences and are deleted when that use ends or the licence no longer allows it. Test signer and letter recordings are kept until the person withdraws consent or the project ends.
+Corpus, dictionary and GESRes data, and landmarks derived from them, are kept while the project uses them under the terms of their licences and are deleted when that use ends or the licence no longer allows it. Test signer and letter recordings are kept until the person withdraws consent or the project ends.
 
 ## 7. Your rights
 
@@ -83,7 +83,7 @@ Hanke ei kerää korpuksessa tai sanakirjoissa esiintyvien henkilöiden nimiä t
 
 ## 4. Käsittelyn oikeusperuste
 
-- Korpus- ja sanakirja-aineistot: rekisterinpitäjän oikeutettu etu kehittää ja arvioida viittomakielen tunnistusta (tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta). Korpuksen viittojat ovat antaneet nimenomaisen suostumuksensa aineiston avoimeen julkaisemiseen CC BY-NC-SA 4.0 -lisenssillä ja sen käsittelyyn missä maassa tahansa; käsittely pysyy näiden ehtojen rajoissa eikä ketään tunnisteta.
+- Korpus-, sanakirja- ja GESRes-aineistot: rekisterinpitäjän oikeutettu etu kehittää ja arvioida viittomakielen tunnistusta (tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta). Korpuksen viittojat ovat antaneet nimenomaisen suostumuksensa aineiston avoimeen julkaisemiseen CC BY-NC-SA 4.0 -lisenssillä ja sen käsittelyyn missä maassa tahansa; käsittely pysyy näiden ehtojen rajoissa eikä ketään tunnisteta.
 - Testiviittojien ja kirjainnäytteiden tallenteet: henkilön suostumus (6 artiklan 1 kohdan a alakohta), jonka voi peruuttaa milloin tahansa.
 
 Maamerkkejä ei käytetä henkilöiden tunnistamiseen, joten niitä ei käsitellä 9 artiklassa tarkoitettuina biometrisinä tietoina.
@@ -94,7 +94,7 @@ Videota ja maamerkkejä käsitellään vain rekisterinpitäjän omilla tietokone
 
 ## 6. Säilytysaika
 
-Korpus- ja sanakirja-aineistot sekä niistä johdetut maamerkit säilytetään niin kauan kuin hanke käyttää niitä lisenssiensä ehtojen mukaisesti, ja ne poistetaan, kun käyttö päättyy tai lisenssi ei sitä enää salli. Testiviittojien ja kirjainnäytteiden tallenteet säilytetään, kunnes henkilö peruuttaa suostumuksensa tai hanke päättyy.
+Korpus-, sanakirja- ja GESRes-aineistot sekä niistä johdetut maamerkit säilytetään niin kauan kuin hanke käyttää niitä lisenssiensä ehtojen mukaisesti, ja ne poistetaan, kun käyttö päättyy tai lisenssi ei sitä enää salli. Testiviittojien ja kirjainnäytteiden tallenteet säilytetään, kunnes henkilö peruuttaa suostumuksensa tai hanke päättyy.
 
 ## 7. Oikeutesi
 
