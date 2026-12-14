@@ -1,6 +1,6 @@
 # FinSL Recognition System — Product Requirements Document
 
-Version 0.9 · 2026-12-14
+Version 0.10 · 2026-12-14
 
 ## 0. Document control
 
@@ -9,7 +9,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Field | Value |
 | --- | --- |
 | Document | FinSL Recognition System, Product Requirements Document |
-| Version | 0.9 |
+| Version | 0.10 |
 | Licence of this document | CC BY 4.0 |
 
 ### Glossary
@@ -177,8 +177,8 @@ Requirements are grouped by pipeline stage. Priorities are M (Must), S (Should),
 | FR-ISR-02 | The system shall return at least the five highest-ranked candidates, each with a probability. | M | UC1 |
 | FR-ISR-03 | The system shall return "unknown" when the highest probability is below a threshold set by the caller. | M | UC1, UC2 |
 | FR-ISR-04 | The caller shall be able to restrict recognition to a subset of the vocabulary at runtime, without retraining. | M | UC2 |
-| FR-ISR-05 | The system shall accept segments whose start and end are marked by the caller: a key or button held while signing, or a video clip. | M | UC1, UC2, UC4 |
-| FR-ISR-06 | The system should detect the start and end of a sign automatically, from the hands leaving and returning to a rest position. | S | UC1, UC4 |
+| FR-ISR-05 | The system shall accept a video clip or a landmark sequence that holds one sign, given by the caller. | M | UC1, UC2, UC4 |
+| FR-ISR-06 | The system shall detect the start and end of a sign automatically from the signer's movement, without a key press and without requiring a particular rest position. | M | UC1, UC4 |
 | FR-ISR-07 | Each candidate should carry the sign's Finnish, and where available Swedish, equivalents from Signbank. | S | UC1 |
 | FR-ISR-08 | The system may allow new signs to be added from a few examples without full retraining. | C | UC6 |
 
@@ -206,7 +206,7 @@ Requirements are grouped by pipeline stage. Priorities are M (Must), S (Should),
 | FR-OUT-04 | Each model bundle shall include test vectors (landmark sequences with the expected features and results), recorded by the maintainer, so that a port to another runtime can be verified. | M | UC5 |
 | FR-OUT-05 | Each recogniser should also be exported to TensorFlow Lite. | S | UC5 |
 | FR-OUT-06 | A written specification of preprocessing and result decoding should accompany the test vectors. | S | UC5 |
-| FR-OUT-07 | A demo application shall show the webcam image with landmarks drawn on it, the five highest-ranked results with confidence, tracking quality, the frame rate, and a key to mark the start and end of a sign. | M | UC4 |
+| FR-OUT-07 | A demo application shall show the webcam image with landmarks drawn on it, the five highest-ranked results with confidence, tracking quality and the frame rate. | M | UC4 |
 | FR-OUT-08 | The demo application shall have a capture mode that saves labelled landmark sequences, without video. | M | UC4, UC6 |
 | FR-OUT-09 | A command-line tool should recognise video files and write results as JSON Lines. | S | UC6 |
 
@@ -238,12 +238,12 @@ Accuracy is measured under two conditions, and only the first decides a release.
 
 | ID | Requirement | Test condition | Criterion | Basis | Priority |
 | --- | --- | --- | --- | --- | --- |
-| NFR-ACC-01 | Isolated sign, with "unknown" below a confidence threshold fixed before the test (FR-ISR-03): share of accepted results whose first-ranked sign is the signed sign, and share of signed signs accepted | Live test set, whole v1.0 vocabulary | ≥ 95% correct among accepted; ≥ 90% of signs accepted | A caller acts on the first result. Assumption: an application acting on signs may act wrongly once in 20 results and ask for a repeat once in 10 | M |
-| NFR-ACC-02 | Subset chosen by the caller, with "unknown": share of signed in-subset signs accepted; share of accepted in-subset signs whose first-ranked sign is the signed sign; share of signed signs outside the subset wrongly accepted | Live test set; mean over 20 random subsets of 20 signs, with the remaining vocabulary signs presented as input outside the subset | ≥ 90% of in-subset signs accepted; ≥ 95% correct among accepted in-subset signs; ≤ 5% of outside signs accepted | As NFR-ACC-01 for the signs an application listens for. The limit on outside signs is stated separately so that the requirement does not depend on how many other signs the vocabulary holds. Assumption: an application may act on one in 20 signs it does not listen for | M |
+| NFR-ACC-01 | Isolated sign, with "unknown" below a confidence threshold fixed before the test (FR-ISR-03): share of accepted results whose first-ranked sign is the signed sign, and share of signed signs accepted | Live test set, whole v1.0 vocabulary; the first segment found by automatic detection (FR-ISR-06) is the result | ≥ 95% correct among accepted; ≥ 90% of signs accepted | A caller acts on the first result. Assumption: an application acting on signs may act wrongly once in 20 results and ask for a repeat once in 10 | M |
+| NFR-ACC-02 | Subset chosen by the caller, with "unknown": share of signed in-subset signs accepted; share of accepted in-subset signs whose first-ranked sign is the signed sign; share of signed signs outside the subset wrongly accepted | Live test set; mean over 20 random subsets of 20 signs, with the remaining vocabulary signs presented as input outside the subset; the first segment found by automatic detection (FR-ISR-06) is the result | ≥ 90% of in-subset signs accepted; ≥ 95% correct among accepted in-subset signs; ≤ 5% of outside signs accepted | As NFR-ACC-01 for the signs an application listens for. The limit on outside signs is stated separately so that the requirement does not depend on how many other signs the vocabulary holds. Assumption: an application may act on one in 20 signs it does not listen for | M |
 | NFR-ACC-03 | Fingerspelled letter: the signed letter is the highest-ranked result | Live test set | ≥ 95% | The reference project reports 96.8% for static ASL letters | M |
 | NFR-ACC-04 | First-guess (top-1) and top-5 accuracy without a threshold | Both conditions | Reported | Comparison with published results; top-5 describes a caller that offers the user a list of candidates (FR-ISR-02) | M |
 | NFR-ACC-05 | Calibration error of the confidence value, and separation of vocabulary signs from other signs by confidence | Live test set | Reported | A caller needs both to choose a threshold | S |
-| NFR-ACC-06 | Automatic start and end detection (FR-ISR-06): share of signs detected as exactly one segment | Live test set, recorded with hands at rest between signs | ≥ 95% | Assumption: one missed or split sign in 20 | S |
+| NFR-ACC-06 | Automatic start and end detection (FR-ISR-06): share of signs detected as exactly one segment | Live test set, signs made one at a time | ≥ 95% | Assumption: one missed or split sign in 20 | M |
 
 **Vocabulary rule.** Candidate signs are ranked by token count before any testing (section 8.4). The v1.0 vocabulary is the first N signs of that ranking, with N the largest value for which NFR-ACC-01 and NFR-ACC-02 hold. N starts from the estimate given by corpus cross-validation and is reduced in steps of 10 until both criteria hold on the live test set; the model card states the steps taken. A vocabulary under 30 signs is not released as v1.0.
 
@@ -265,7 +265,7 @@ Training and evaluation (UC6, UC7) require one CUDA-capable GPU with 24 GB of me
 
 | ID | Requirement | Criterion | Basis | Priority |
 | --- | --- | --- | --- | --- |
-| NFR-PERF-01 | Time from the end of a sign (key released, or hands at rest) to the result, 95th percentile | ≤ 1 s | One second is the limit for keeping a user's flow of thought uninterrupted ([Nielsen](https://www.nngroup.com/articles/response-times-3-important-limits/)) | M |
+| NFR-PERF-01 | Time from the end of a sign (last frame of the sign) to the result, 95th percentile | ≤ 1 s | One second is the limit for keeping a user's flow of thought uninterrupted ([Nielsen](https://www.nngroup.com/articles/response-times-3-important-limits/)) | M |
 | NFR-PERF-02 | Sustained frame rate of landmark extraction and recognition together | ≥ 20 frames per second | Assumption: close enough to the model frame rate that resampling loses little; accuracy at lower rates is reported under NFR-ROB-02 | M |
 | NFR-PERF-03 | Size of each recogniser's model file | ≤ 20 MB | Assumption: small enough to bundle in a mobile application later | M |
 | NFR-PERF-04 | Peak memory of the Python process | ≤ 2 GB | Leaves room for other applications in 8 GB | S |
@@ -355,7 +355,7 @@ Candidate signs are lexical signs with at least 20 tokens from at least 5 signer
 
 | Set | Who records | Content | Use |
 | --- | --- | --- | --- |
-| Live test set | At least 3 fluent FinSL signers who appear in no training data | Each candidate sign and each letter three times at a webcam meeting section 7.2, in three separate rounds with the signs in a different order in each round, prompted by the Signbank citation video, with start and end marked by key and hands at rest between signs | Testing only (section 7.1); results are reported per signer and per round as well as pooled |
+| Live test set | At least 3 fluent FinSL signers who appear in no training data | Each candidate sign and each letter three times at a webcam meeting section 7.2, in three separate rounds with the signs in a different order in each round, prompted by the Signbank citation video, one sign at a time | Testing only (section 7.1); results are reported per signer and per round as well as pooled |
 | Letter samples | At least 5 people other than the test signers, following the FinSL manual alphabet | Each letter repeatedly, with varied hand position and distance; the number of repetitions is set from the letter model's learning curve | Training the letter model |
 
 Both sets are recorded with the capture mode (FR-OUT-08) and stored as landmarks without video (NFR-PRIV-04).
@@ -411,7 +411,7 @@ The upper row is the engine that v1.0 ships; the lower row is how its models are
 | --- | --- | --- |
 | Landmark backend | Body, hand and face landmarks per frame | MediaPipe Holistic Landmarker |
 | Preprocessor | Normalisation, landmark subset, resampling, missing landmarks, mirroring for left-dominant signers | Python |
-| Segmenter | Segments from key marks or from rest-position detection | Python |
+| Segmenter | Sign boundaries found automatically from the landmark stream | Python |
 | Recognisers | Isolated signs; letters | PyTorch models exported to ONNX |
 | Decoder | Subset restriction, probabilities, "unknown" threshold | Python |
 | Library API and command-line tool | Recognition on camera frames and files; result schema | Python package |
