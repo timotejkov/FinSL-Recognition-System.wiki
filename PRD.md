@@ -1,6 +1,6 @@
 # FinSL Recognition System — Product Requirements Document
 
-Version 0.7 · 2026-12-14
+Version 0.8 · 2026-12-14
 
 ## 0. Document control
 
