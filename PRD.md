@@ -21,7 +21,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Token | One occurrence of a sign in corpus video |
 | Lexical sign | A sign with a fixed form and meaning, as listed in a dictionary; pointing, depicting signs and gestures are not lexical signs |
 | Citation form | A sign produced on its own, as shown in a dictionary |
-| Isolated sign | One sign per video segment, with the hands at rest before and after |
+| Isolated sign | One sign made on its own, with a pause before and after |
 | Fingerspelling | Spelling a written word letter by letter with the manual alphabet |
 | Sign spotting | Locating known signs inside continuous signing |
 | Landmarks | Keypoints of body, hands and face extracted from video |
@@ -548,7 +548,7 @@ The largest risks are that corpus data does not transfer to live isolated signs 
 ## 14. Assumptions
 
 - The signer faces the camera, with the upper body visible and no other person in the frame.
-- An isolated sign or letter starts and ends with the hands at rest, or the caller marks its start and end.
+- An isolated sign or letter is made on its own, with a pause before and after.
 - The camera and computer meet section 7.2.
 - MediaPipe Holistic Landmarker stays available under Apache 2.0.
 - The public CFinSL narratives and Suomen Signbank stay available under their current licences.
