@@ -9,7 +9,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Field | Value |
 | --- | --- |
 | Document | FinSL Recognition System, Product Requirements Document |
-| Version | 0.7 |
+| Version | 0.8 |
 | Licence of this document | CC BY 4.0 |
 
 ### Glossary
@@ -25,6 +25,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Fingerspelling | Spelling a written word letter by letter with the manual alphabet |
 | Sign spotting | Locating known signs inside continuous signing |
 | Landmarks | Keypoints of body, hands and face extracted from video |
+| First-guess accuracy (top-1) | Share of test items whose true label is the highest-ranked result |
 | Top-5 accuracy | Share of test items whose true label is among the five highest-ranked results |
 | Cross-validation by signer | Repeated training and testing in which all clips of a signer are either in training or in testing, never both |
 
@@ -50,7 +51,7 @@ Version 1.0 delivers an engine that recognises isolated FinSL signs and single f
 
 | ID | Goal | Measured by |
 | --- | --- | --- |
-| G1 | Recognise isolated FinSL signs from a vocabulary of at least 30 signs, with 100 as the target, at the accuracy in section 7.1 | Top-5 accuracy on the live test set |
+| G1 | Recognise isolated FinSL signs from a vocabulary of at least 30 signs, with 100 as the target, at the accuracy in section 7.1 | Share of accepted results that are correct, and share of signs accepted, on the live test set |
 | G2 | Recognise single letters of the FinSL manual alphabet | Letter accuracy on the live test set |
 | G3 | Run in real time on the minimum hardware in section 7.2 | Response time, frame rate |
 | G4 | Be embeddable: a Python library with a stable API, and exported model files with test vectors | Export parity tests |
@@ -237,10 +238,10 @@ Accuracy is measured under two conditions, and only the first decides a release.
 
 | ID | Requirement | Test condition | Criterion | Basis | Priority |
 | --- | --- | --- | --- | --- | --- |
-| NFR-ACC-01 | Isolated sign: the signed sign is among the five highest-ranked results | Live test set, whole v1.0 vocabulary | ≥ 90% | Users of sign-dictionary search are satisfied only when the wanted sign is on the first screen of results ([Hassan et al., 2021](https://par.nsf.gov/servlets/purl/10335687)). The 90% rate is an assumption | M |
-| NFR-ACC-02 | Subset chosen by the caller, with "unknown": share of accepted results that are correct, and share of in-subset signs accepted | Live test set; mean over 20 random subsets of 20 signs, with the remaining vocabulary signs presented as input outside the subset | ≥ 95% correct among accepted; ≥ 90% of in-subset signs accepted | Assumption: an application acting on signs may act wrongly once in 20 results and ask for a repeat once in 10 | M |
+| NFR-ACC-01 | Isolated sign, with "unknown" below a confidence threshold fixed before the test (FR-ISR-03): share of accepted results whose first-ranked sign is the signed sign, and share of signed signs accepted | Live test set, whole v1.0 vocabulary | ≥ 95% correct among accepted; ≥ 90% of signs accepted | A caller acts on the first result. Assumption: an application acting on signs may act wrongly once in 20 results and ask for a repeat once in 10 | M |
+| NFR-ACC-02 | Subset chosen by the caller, with "unknown": share of accepted results that are correct, and share of in-subset signs accepted | Live test set; mean over 20 random subsets of 20 signs, with the remaining vocabulary signs presented as input outside the subset | ≥ 95% correct among accepted; ≥ 90% of in-subset signs accepted | As NFR-ACC-01, for an application that uses part of the vocabulary while other signs are also made | M |
 | NFR-ACC-03 | Fingerspelled letter: the signed letter is the highest-ranked result | Live test set | ≥ 95% | The reference project reports 96.8% for static ASL letters | M |
-| NFR-ACC-04 | Top-1 and top-5 accuracy | Both conditions | Reported | Comparison with published results | M |
+| NFR-ACC-04 | First-guess (top-1) and top-5 accuracy without a threshold | Both conditions | Reported | Comparison with published results; top-5 describes a caller that offers the user a list of candidates (FR-ISR-02) | M |
 | NFR-ACC-05 | Calibration error of the confidence value, and separation of vocabulary signs from other signs by confidence | Live test set | Reported | A caller needs both to choose a threshold | S |
 | NFR-ACC-06 | Automatic start and end detection (FR-ISR-06): share of signs detected as exactly one segment | Live test set, recorded with hands at rest between signs | ≥ 95% | Assumption: one missed or split sign in 20 | S |
 
@@ -428,7 +429,7 @@ Six checks decide whether the plan proceeds as written. The data audit, landmark
 | Landmark quality on corpus video | M0 | Share of frames of lexical sign tokens in which every hand that the annotation marks as active is detected | Under 80%\*: test separate hand tracking on cropped video; if that also fails, corpus tokens cannot be used and the plan is revised |
 | Minimum-hardware benchmark | M1 | Frame rate and response time of the landmark backend on the minimum hardware | Below NFR-PERF-02: use a lighter backend configuration, or raise the minimum hardware |
 | Landmark compatibility | M0 | Landmark points shared by the Holistic Landmarker output and the pretraining landmark files | Fixes the landmark subset of FR-PRE-03 |
-| Transfer-learning check | M1 | Cross-validated top-5 accuracy against vocabulary size and tokens per sign, with and without pretraining | Estimates N for the vocabulary rule; revises the section 8.4 thresholds |
+| Transfer-learning check | M1 | Cross-validated first-guess accuracy on corpus tokens, and the NFR-ACC-01 measures on dictionary clips of signers outside training, against vocabulary size and tokens per sign, with and without pretraining | Estimates N for the vocabulary rule as the largest N for which NFR-ACC-01 holds on those dictionary clips; revises the section 8.4 thresholds |
 | Test signers | M2 | Fluent signers willing to record the live test set | Fewer than 3: the release waits |
 
 ## 10. Library API and model artefacts
@@ -492,9 +493,10 @@ A release is accepted on the live test set; corpus cross-validation supports dev
 
 | Metric | Definition | Applies to |
 | --- | --- | --- |
-| Top-1 and top-5 accuracy | Share of test items whose true label is ranked first, or within the first five | Signs, letters |
-| Accepted-correct share | Share of accepted results (confidence at or above the threshold) that are correct | Subset recognition |
-| Acceptance share | Share of in-subset signs that are accepted | Subset recognition |
+| First-guess (top-1) accuracy | Share of test items whose true label is ranked first | Signs, letters |
+| Top-5 accuracy | Share of test items whose true label is ranked within the first five | Signs |
+| Accepted-correct share | Share of accepted results (confidence at or above the threshold) that are correct | Signs, subset recognition |
+| Acceptance share | Share of signed vocabulary signs (in subset recognition: in-subset signs) that are accepted | Signs, subset recognition |
 | Calibration error | Mean gap between confidence and observed accuracy, over 15 confidence bins | Signs, letters |
 | Unknown-sign separation | Area under the ROC curve for telling vocabulary signs from other signs by confidence | Signs |
 | Single-segment share | Share of signs that automatic detection returns as exactly one segment | Segmentation |
@@ -515,8 +517,8 @@ Version 1.0 is reached through four phases, each closed by a gate.
 | Phase | Deliverables | Gate |
 | --- | --- | --- |
 | M0 Foundation (phase 0) | CFinSL narratives, Signbank, privacy notice; importers, landmark cache, data audit; data audit, landmark-quality and landmark-compatibility checks; landmark backend benchmarked on available hardware (section 9.3) | Data audit, landmark-quality and landmark-compatibility checks pass; 30+ candidate signs |
-| M1 Sign model (phase 1) | ASL pretraining, fine-tuning on CFinSL tokens; dictionary clips added to training; transfer-learning check; minimum-hardware benchmark (section 9.3) | Cross-validated top 5 supports 30+ signs; minimum-hardware benchmark passes |
-| M2 Live recognition (phase 2) | Library API, demo application, capture mode; live test set and letter samples recorded; letter model; start and end detection | Top 5 ≥ 90% on live test set for 30+ signs |
+| M1 Sign model (phase 1) | ASL pretraining, fine-tuning on CFinSL tokens; dictionary clips added to training; transfer-learning check; minimum-hardware benchmark (section 9.3) | NFR-ACC-01 holds for 30+ signs on dictionary clips of signers outside training; minimum-hardware benchmark passes |
+| M2 Live recognition (phase 2) | Library API, demo application, capture mode; live test set and letter samples recorded; letter model; start and end detection | NFR-ACC-01 met on the live test set for 30+ signs |
 | **M3 Version 1.0 (phase 3)** | ONNX export, test vectors, parity tests; Python package, model cards; fold definitions and scripts published | All Must criteria met with the released model |
 | v2.0 Scale (phase 4) | Sign spotting (CFinSL, S-pot); fingerspelled words, larger vocabulary; platform SDKs (Web, Android, iOS) | Spotting targets set at the v1.0 review |
 | v3.0 Continuous (research track) | Continuous recognition of sign sequences; self-supervised FinSL pretraining; groundwork for translation | Research go / no-go on FinSL data volume |
@@ -529,7 +531,7 @@ The largest risks are that corpus data does not transfer to live isolated signs 
 
 | ID | Risk | Likelihood | Impact | Mitigation | Trigger |
 | --- | --- | --- | --- | --- | --- |
-| R2 | Models trained on tokens from continuous signing do not recognise isolated signs at a webcam | High | High | Citation clips in training; augmentation of speed, scale and rest frames; the live test set measures the gap | Live top-5 more than 15 points below cross-validation |
+| R2 | Models trained on tokens from continuous signing do not recognise isolated signs at a webcam | High | High | Citation clips in training; augmentation of speed, scale and rest frames; the live test set measures the gap | Live first-guess accuracy more than 15 points below dictionary clips of signers outside training |
 | R3 | The public narratives hold too few lexical signs with enough tokens | Medium | High | Data from other dictionaries; lower thresholds; smaller vocabulary | Data audit finds fewer than 30 candidates |
 | R4 | Hand landmarks cannot be extracted reliably from corpus video | Medium | High | Landmark-quality check; hand tracking on cropped video | Check below its threshold |
 | R5 | Fewer than 3 fluent signers are available for the live test set | Medium | High | Short recording sessions at the signer's own computer | Fewer than 3 at the M2 gate |
