@@ -1,6 +1,6 @@
 # Privacy Notice
 
-FinSL Recognition System · Version 1.2 · 2026-12-14
+FinSL Recognition System · Version 1.3 · 2026-12-14
 
 *Suomeksi alla.*
 
@@ -24,20 +24,20 @@ The project develops open-source software that recognises Finnish Sign Language 
 | Video of people talking and gesturing in public lectures, political speeches and one clinical role-play interview, used as examples of people who are not signing | GESRes (Gesture Exploration and Synthesis Resource; Hensel, Cheng and Marsella 2025, Scientific Data, doi:10.1038/s41597-025-06020-6), OSF doi:10.17605/OSF.IO/9ZKFM, CC BY-NC-SA 4.0; only the videos the dataset licenses for reuse; only landmarks are derived, processed on the same computers | Speakers shown in those videos |
 | Body, hand and face landmark coordinates computed from that video | Derived by the project | The same signers |
 | Live test recordings: landmark points of the body, hands and face of volunteer fluent signers, recorded at a webcam while they make single signs shown to them; used only to test the accuracy of the recognition system, never to train models | Recorded by the project with each signer's consent, given on screen before the recording starts; no video or image is stored; each signer is identified by a code, not a name, and no list linking codes to names is kept | Signers who agree to take part |
-| Landmark recordings of letter samples | Recorded by the project with each person's written agreement, without video | People who agree to take part |
+| Landmark recordings of letter samples: landmark points of the body, hands and face of volunteers who make the letters of the manual alphabet at a webcam; used to train the letter recognition model | Recorded by the project with each person's consent, given on screen before the recording starts; no video or image is stored; each person is identified by a code, not a name, and no list linking codes to names is kept | People who agree to take part |
 
 The project collects no names or contact details of the people in the corpus or dictionaries, and no information about them beyond what the sources above contain. It does not use the data to identify people, recognise emotions or infer personal characteristics.
 
 ## 4. Legal basis
 
 - Corpus, dictionary and GESRes data: the controller's legitimate interest in developing and evaluating sign language recognition (GDPR Article 6(1)(f)). The signers in the corpus have given their explicit consent to publication of the data under CC BY-NC-SA 4.0 and to its processing by users in any country; the processing stays within those terms and does not identify anyone.
-- Live test recordings and letter samples: the person's consent (Article 6(1)(a)), which can be withdrawn at any time by contacting the controller. The recording is then deleted. Because test signers are identified only by a code, a test signer who withdraws gives their code.
+- Live test recordings and letter samples: the person's consent (Article 6(1)(a)), which can be withdrawn at any time by contacting the controller. The recording is then deleted. Because test signers and people who gave letter samples are identified only by a code, a person who withdraws gives their code. Samples of a person who withdraws are deleted and are not used in models trained after that; a model that was already trained and published is not changed.
 
 Landmarks are not used to identify people and are therefore not processed as biometric data within the meaning of Article 9.
 
 ## 5. Recipients and transfers
 
-Video and landmarks are processed only on the controller's own computers in the European Union. They are not shared, published or transferred outside the EU or EEA. Published software and trained model files contain no video and no landmarks from the corpus, the dictionaries or the test recordings.
+Video and landmarks are processed only on the controller's own computers in the European Union. They are not shared, published or transferred outside the EU or EEA. Published software and trained model files contain no video and no landmarks from the corpus, the dictionaries, the test recordings or the letter samples. The letter recognition model trained on letter samples is published.
 
 ## 6. Retention
 
@@ -57,7 +57,7 @@ Changes to this notice are published on this page with a new version number and 
 
 # Tietosuojailmoitus
 
-FinSL Recognition System · Versio 1.2 · 14.12.2026
+FinSL Recognition System · Versio 1.3 · 14.12.2026
 
 Tässä ilmoituksessa kerrotaan, miten FinSL Recognition System -hanke käsittelee viittomakielisessä videossa olevia henkilötietoja EU:n yleisen tietosuoja-asetuksen 13 ja 14 artiklan mukaisesti.
 
@@ -79,20 +79,20 @@ Hanke kehittää avoimen lähdekoodin ohjelmistoa, joka tunnistaa suomalaisen vi
 | Julkisten luentojen, poliittisten puheiden ja yhden kliinisen roolipelihaastattelun video puhuvista ja elehtivistä ihmisistä; käytetään esimerkkeinä ihmisistä, jotka eivät viito | GESRes (Gesture Exploration and Synthesis Resource; Hensel, Cheng ja Marsella 2025, Scientific Data, doi:10.1038/s41597-025-06020-6), OSF doi:10.17605/OSF.IO/9ZKFM, CC BY-NC-SA 4.0; vain videot, joiden uudelleenkäytön aineisto lisensoi; niistä johdetaan vain maamerkit, käsittely samoilla tietokoneilla | Videoissa esiintyvät puhujat |
 | Videosta lasketut kehon, käsien ja kasvojen maamerkkikoordinaatit | Hankkeen johtamat tiedot | Samat viittojat |
 | Testitallenteet: vapaaehtoisten sujuvasti viittovien henkilöiden kehon, käsien ja kasvojen maamerkkipisteet, jotka tallennetaan verkkokameralla heidän viittoessaan heille näytettyjä yksittäisiä viittomia; käytetään vain tunnistusjärjestelmän tarkkuuden testaamiseen, ei koskaan mallien kouluttamiseen | Hankkeen tallentamat, kunkin viittojan näytöllä ennen tallennuksen alkua antamalla suostumuksella; videota tai kuvaa ei tallenneta; viittoja tunnistetaan koodilla, ei nimellä, eikä koodeja nimiin yhdistävää luetteloa pidetä | Osallistumaan suostuneet viittojat |
-| Kirjainnäytteiden maamerkkitallenteet | Hankkeen tallentamat, kunkin henkilön kirjallisella suostumuksella, ilman videota | Osallistumaan suostuneet henkilöt |
+| Kirjainnäytteiden maamerkkitallenteet: vapaaehtoisten kehon, käsien ja kasvojen maamerkkipisteet, jotka tallennetaan verkkokameralla heidän viittoessaan sormiaakkosten kirjaimia; käytetään kirjaintunnistusmallin kouluttamiseen | Hankkeen tallentamat, kunkin henkilön näytöllä ennen tallennuksen alkua antamalla suostumuksella; videota tai kuvaa ei tallenneta; henkilö tunnistetaan koodilla, ei nimellä, eikä koodeja nimiin yhdistävää luetteloa pidetä | Osallistumaan suostuneet henkilöt |
 
 Hanke ei kerää korpuksessa tai sanakirjoissa esiintyvien henkilöiden nimiä tai yhteystietoja eikä muita tietoja heistä kuin edellä mainituissa lähteissä olevat. Tietoja ei käytetä henkilöiden tunnistamiseen, tunteiden tunnistamiseen eikä henkilökohtaisten ominaisuuksien päättelyyn.
 
 ## 4. Käsittelyn oikeusperuste
 
 - Korpus-, sanakirja- ja GESRes-aineistot: rekisterinpitäjän oikeutettu etu kehittää ja arvioida viittomakielen tunnistusta (tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta). Korpuksen viittojat ovat antaneet nimenomaisen suostumuksensa aineiston avoimeen julkaisemiseen CC BY-NC-SA 4.0 -lisenssillä ja sen käsittelyyn missä maassa tahansa; käsittely pysyy näiden ehtojen rajoissa eikä ketään tunnisteta.
-- Testitallenteet ja kirjainnäytteet: henkilön suostumus (6 artiklan 1 kohdan a alakohta), jonka voi peruuttaa milloin tahansa ottamalla yhteyttä rekisterinpitäjään. Tallenne poistetaan tällöin. Koska testiviittojat tunnistetaan vain koodilla, suostumuksensa peruuttava testiviittoja ilmoittaa koodinsa.
+- Testitallenteet ja kirjainnäytteet: henkilön suostumus (6 artiklan 1 kohdan a alakohta), jonka voi peruuttaa milloin tahansa ottamalla yhteyttä rekisterinpitäjään. Tallenne poistetaan tällöin. Koska testiviittojat ja kirjainnäytteitä antaneet henkilöt tunnistetaan vain koodilla, suostumuksensa peruuttava henkilö ilmoittaa koodinsa. Suostumuksensa peruuttaneen henkilön näytteet poistetaan, eikä niitä käytetä sen jälkeen koulutettavissa malleissa; jo koulutettuun ja julkaistuun malliin ei tehdä muutoksia.
 
 Maamerkkejä ei käytetä henkilöiden tunnistamiseen, joten niitä ei käsitellä 9 artiklassa tarkoitettuina biometrisinä tietoina.
 
 ## 5. Vastaanottajat ja siirrot
 
-Videota ja maamerkkejä käsitellään vain rekisterinpitäjän omilla tietokoneilla Euroopan unionissa. Niitä ei luovuteta, julkaista eikä siirretä EU:n tai ETA:n ulkopuolelle. Julkaistu ohjelmisto ja koulutetut mallitiedostot eivät sisällä korpuksen, sanakirjojen tai testitallenteiden videota eikä maamerkkejä.
+Videota ja maamerkkejä käsitellään vain rekisterinpitäjän omilla tietokoneilla Euroopan unionissa. Niitä ei luovuteta, julkaista eikä siirretä EU:n tai ETA:n ulkopuolelle. Julkaistu ohjelmisto ja koulutetut mallitiedostot eivät sisällä korpuksen, sanakirjojen, testitallenteiden tai kirjainnäytteiden videota eikä maamerkkejä. Kirjainnäytteillä koulutettu kirjaintunnistusmalli julkaistaan.
 
 ## 6. Säilytysaika
 
