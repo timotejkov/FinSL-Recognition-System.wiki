@@ -1,6 +1,6 @@
 # FinSL Recognition System — Product Requirements Document
 
-Version 0.8 · 2026-12-14
+Version 0.9 · 2026-12-14
 
 ## 0. Document control
 
@@ -9,7 +9,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Field | Value |
 | --- | --- |
 | Document | FinSL Recognition System, Product Requirements Document |
-| Version | 0.8 |
+| Version | 0.9 |
 | Licence of this document | CC BY 4.0 |
 
 ### Glossary
@@ -239,7 +239,7 @@ Accuracy is measured under two conditions, and only the first decides a release.
 | ID | Requirement | Test condition | Criterion | Basis | Priority |
 | --- | --- | --- | --- | --- | --- |
 | NFR-ACC-01 | Isolated sign, with "unknown" below a confidence threshold fixed before the test (FR-ISR-03): share of accepted results whose first-ranked sign is the signed sign, and share of signed signs accepted | Live test set, whole v1.0 vocabulary | ≥ 95% correct among accepted; ≥ 90% of signs accepted | A caller acts on the first result. Assumption: an application acting on signs may act wrongly once in 20 results and ask for a repeat once in 10 | M |
-| NFR-ACC-02 | Subset chosen by the caller, with "unknown": share of accepted results that are correct, and share of in-subset signs accepted | Live test set; mean over 20 random subsets of 20 signs, with the remaining vocabulary signs presented as input outside the subset | ≥ 95% correct among accepted; ≥ 90% of in-subset signs accepted | As NFR-ACC-01, for an application that uses part of the vocabulary while other signs are also made | M |
+| NFR-ACC-02 | Subset chosen by the caller, with "unknown": share of signed in-subset signs accepted; share of accepted in-subset signs whose first-ranked sign is the signed sign; share of signed signs outside the subset wrongly accepted | Live test set; mean over 20 random subsets of 20 signs, with the remaining vocabulary signs presented as input outside the subset | ≥ 90% of in-subset signs accepted; ≥ 95% correct among accepted in-subset signs; ≤ 5% of outside signs accepted | As NFR-ACC-01 for the signs an application listens for. The limit on outside signs is stated separately so that the requirement does not depend on how many other signs the vocabulary holds. Assumption: an application may act on one in 20 signs it does not listen for | M |
 | NFR-ACC-03 | Fingerspelled letter: the signed letter is the highest-ranked result | Live test set | ≥ 95% | The reference project reports 96.8% for static ASL letters | M |
 | NFR-ACC-04 | First-guess (top-1) and top-5 accuracy without a threshold | Both conditions | Reported | Comparison with published results; top-5 describes a caller that offers the user a list of candidates (FR-ISR-02) | M |
 | NFR-ACC-05 | Calibration error of the confidence value, and separation of vocabulary signs from other signs by confidence | Live test set | Reported | A caller needs both to choose a threshold | S |
@@ -355,7 +355,7 @@ Candidate signs are lexical signs with at least 20 tokens from at least 5 signer
 
 | Set | Who records | Content | Use |
 | --- | --- | --- | --- |
-| Live test set | At least 3 fluent FinSL signers who appear in no training data | Each candidate sign and each letter twice at a webcam meeting section 7.2, prompted by the Signbank citation video: once with start and end marked by key, once with hands at rest between signs | Testing only (section 7.1) |
+| Live test set | At least 3 fluent FinSL signers who appear in no training data | Each candidate sign and each letter three times at a webcam meeting section 7.2, in three separate rounds with the signs in a different order in each round, prompted by the Signbank citation video, with start and end marked by key and hands at rest between signs | Testing only (section 7.1); results are reported per signer and per round as well as pooled |
 | Letter samples | At least 5 people other than the test signers, following the FinSL manual alphabet | Each letter repeatedly, with varied hand position and distance; the number of repetitions is set from the letter model's learning curve | Training the letter model |
 
 Both sets are recorded with the capture mode (FR-OUT-08) and stored as landmarks without video (NFR-PRIV-04).
@@ -495,7 +495,8 @@ A release is accepted on the live test set; corpus cross-validation supports dev
 | --- | --- | --- |
 | First-guess (top-1) accuracy | Share of test items whose true label is ranked first | Signs, letters |
 | Top-5 accuracy | Share of test items whose true label is ranked within the first five | Signs |
-| Accepted-correct share | Share of accepted results (confidence at or above the threshold) that are correct | Signs, subset recognition |
+| Accepted-correct share | Share of accepted results (confidence at or above the threshold) whose first-ranked sign is the signed sign (in subset recognition: of accepted in-subset signs) | Signs, subset recognition |
+| Outside-accepted share | Share of signed signs outside the subset that are accepted | Subset recognition |
 | Acceptance share | Share of signed vocabulary signs (in subset recognition: in-subset signs) that are accepted | Signs, subset recognition |
 | Calibration error | Mean gap between confidence and observed accuracy, over 15 confidence bins | Signs, letters |
 | Unknown-sign separation | Area under the ROC curve for telling vocabulary signs from other signs by confidence | Signs |
@@ -504,7 +505,7 @@ A release is accepted on the live test set; corpus cross-validation supports dev
 
 ### 11.2 Protocol
 
-1. The criteria in section 7.1 are measured on the live test set (section 8.5) with the exported model that is released, and reported in total and per signer.
+1. The criteria in section 7.1 are measured on the live test set (section 8.5) with the exported model that is released, and reported pooled, per signer and per round.
 2. Development uses 5-fold cross-validation by signer on corpus tokens, reported as the mean and the range over folds.
 3. Two baselines are reported with every release: the isolated-sign model trained without pretraining, and a per-frame classifier for letters as in the reference project.
 4. Training variation is reported from 3 seeds on cross-validation.
