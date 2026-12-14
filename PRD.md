@@ -277,7 +277,7 @@ Training and evaluation (UC6, UC7) require one CUDA-capable GPU with 24 GB of me
 | NFR-PRIV-01 | The library and demo application shall process video locally, make no network calls during recognition, and collect no telemetry. | M |
 | NFR-PRIV-02 | Corpus video and landmarks derived from it are personal data. They shall be processed under the Language Bank of Finland's terms for each resource, stored privately, and not redistributed. | M |
 | NFR-PRIV-03 | Before corpus data is downloaded, a public privacy notice for the project shall be published, and its link and the project title submitted to the Language Bank of Finland. The Language Bank requires this of users of every resource that contains personal data, the public narratives included, and the GDPR applies to processing video of identifiable signers. | M |
-| NFR-PRIV-04 | Live test set and letter recordings shall be made only with each signer's written agreement, stored as landmarks without video, and not published. | M |
+| NFR-PRIV-04 | Live test set and letter recordings shall be made only with each signer's consent given on screen before the recording, stored as landmarks without video, and not published. | M |
 | NFR-PRIV-05 | Released model bundles shall contain no corpus video and no corpus landmarks. | M |
 | NFR-PRIV-06 | Model cards shall state intended use, limitations and uses the models are not suited for: identifying people, recognising emotion, and decisions about people without human review. | M |
 
