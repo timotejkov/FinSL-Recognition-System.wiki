@@ -355,7 +355,7 @@ Candidate signs are lexical signs with at least 20 tokens from at least 5 signer
 
 | Set | Who records | Content | Use |
 | --- | --- | --- | --- |
-| Live test set | At least 3 fluent FinSL signers who appear in no training data | Each candidate sign and each letter three times at a webcam meeting section 7.2, in three separate rounds with the signs in a different order in each round, prompted by the Signbank citation video, one sign at a time | Testing only (section 7.1); results are reported per signer and per round as well as pooled |
+| Live test set | At least 3 fluent FinSL signers who appear in no training data; 5 or more intended | Each candidate sign and each letter three times at a webcam meeting section 7.2, in three separate rounds with the signs in a different order in each round, prompted by the Signbank citation video, one sign at a time | Testing only (section 7.1); results are reported per signer and per round as well as pooled |
 | Letter samples | At least 5 people other than the test signers, following the FinSL manual alphabet | Each letter repeatedly, with varied hand position and distance; the number of repetitions is set from the letter model's learning curve | Training the letter model |
 
 Both sets are recorded with the capture mode (FR-OUT-08) and stored as landmarks without video (NFR-PRIV-04).
