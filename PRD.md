@@ -1,6 +1,6 @@
 # FinSL Recognition System — Product Requirements Document
 
-Version 0.11 · 2026-12-14
+Version 0.12 · 2026-12-15
 
 ## 0. Document control
 
@@ -9,7 +9,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Field | Value |
 | --- | --- |
 | Document | FinSL Recognition System, Product Requirements Document |
-| Version | 0.11 |
+| Version | 0.12 |
 | Licence of this document | CC BY 4.0 |
 
 ### Glossary
@@ -18,6 +18,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | --- | --- |
 | FinSL | Finnish Sign Language, the national sign language of Finland (ISO 639-3: fse) |
 | ID-gloss | A unique written label for a sign, used in corpus annotation and in Suomen Signbank |
+| Sign, variant | Signbank lists some signs under several ID-glosses that share the Finnish word and differ in a form tag in parentheses, for example KATSOA(O_eteen) and KATSOA(O_taakse). These are variants of one sign. In this document a sign is the word, written as the ID-gloss without its form tag, and its ID-glosses are its variants |
 | Token | One occurrence of a sign in corpus video |
 | Lexical sign | A sign with a fixed form and meaning, as listed in a dictionary; pointing, depicting signs and gestures are not lexical signs |
 | Citation form | A sign produced on its own, as shown in a dictionary |
@@ -129,7 +130,7 @@ Version 1.0 covers isolated signs and single fingerspelled letters. Sign spottin
 | T5 Continuous recognition | Sign sequences from natural signing | About 14 hours annotated | Current systems train on about 2,000 hours ([Uni-Sign](https://arxiv.org/pdf/2501.15187v2)) | Research |
 | T6 Translation into Finnish | Finnish text | None | Not attempted | Out of scope |
 
-**Linguistic scope.** Models use hand, upper-body and selected face landmarks, because FinSL signs are distinguished by handshape, orientation, location, movement and mouthing. A sign class is a Suomen Signbank ID-gloss; variants of a sign follow Signbank.
+**Linguistic scope.** Models use hand, upper-body and selected face landmarks, because FinSL signs are distinguished by handshape, orientation, location, movement and mouthing. A model class is a Suomen Signbank ID-gloss. ID-glosses that differ only in a form tag are variants of one sign (glossary). A result names the sign, and accuracy is measured per sign, so a variant taken for another variant of the same sign is a correct result. Direction verbs are the main case: their direction follows what the signer is talking about.
 
 ### 5.1 Relation to the reference project
 
@@ -173,7 +174,7 @@ Requirements are grouped by pipeline stage. Priorities are M (Must), S (Should),
 
 | ID | Requirement | Priority | Use cases |
 | --- | --- | --- | --- |
-| FR-ISR-01 | The system shall classify a sign segment into the v1.0 vocabulary (section 8.4), each class identified by its Suomen Signbank ID. | M | UC1, UC2 |
+| FR-ISR-01 | The system shall classify a sign segment into the v1.0 vocabulary (section 8.4). A result names the sign and the variant recognised, the variant identified by its Suomen Signbank ID. | M | UC1, UC2 |
 | FR-ISR-02 | The system shall return at least the five highest-ranked candidates, each with a probability. | M | UC1 |
 | FR-ISR-03 | The system shall return "unknown" when the highest probability is below a threshold set by the caller. | M | UC1, UC2 |
 | FR-ISR-04 | The caller shall be able to restrict recognition to a subset of the vocabulary at runtime, without retraining. | M | UC2 |
@@ -349,7 +350,7 @@ The licence of each dataset shall allow release of weights trained on it. Landma
 
 ### 8.4 Vocabulary
 
-Candidate signs are lexical signs with at least 20 tokens from at least 5 signers in the imported corpus data, ranked by token count. Both thresholds are assumptions, revised after the transfer-learning check (section 9.3). The narratives retell the same few stories, so the candidates will centre on the content of those stories and on common everyday signs. The v1.0 vocabulary is taken from this ranking by the rule in section 7.1.
+Candidate signs are lexical signs with at least 20 tokens from at least 5 signers in the imported corpus data, ranked by token count; a sign with several variants takes the place of its most frequent variant. Both thresholds are assumptions, revised after the transfer-learning check (section 9.3). The narratives retell the same few stories, so the candidates will centre on the content of those stories and on common everyday signs. The v1.0 vocabulary is taken from this ranking by the rule in section 7.1.
 
 ### 8.5 Recorded data
 
@@ -403,7 +404,7 @@ The upper row is the engine that v1.0 ships; the lower row is how its models are
 | AD-4 | Letter model: the same encoder on short hand-landmark sequences | Handles letters with movement, which a per-frame classifier cannot | Per-frame classifier as in the reference project |
 | AD-5 | Pretrain on ASL landmark data, then fine-tune on FinSL | Doubled accuracy in the Icelandic study | FinSL-only training: too little data |
 | AD-6 | Train in PyTorch and export to ONNX | ONNX Runtime runs on desktop, mobile and web | TensorFlow Lite only, as in the reference project: optional second export |
-| AD-7 | Sign classes are Suomen Signbank ID-glosses | The identifiers used by the corpus annotation | A separate label set |
+| AD-7 | Model classes are Suomen Signbank ID-glosses, grouped into signs by their base gloss | The identifiers used by the corpus annotation; variants of one sign are one answer for a caller | A separate label set |
 
 ### 9.2 Components
 
