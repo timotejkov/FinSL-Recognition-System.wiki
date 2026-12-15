@@ -1,6 +1,6 @@
 # FinSL Recognition System — Product Requirements Document
 
-Version 0.13 · 2026-12-15
+Version 0.14 · 2026-12-15
 
 ## 0. Document control
 
@@ -9,7 +9,7 @@ This PRD defines version 1.0 of an open-source recognition engine for Finnish Si
 | Field | Value |
 | --- | --- |
 | Document | FinSL Recognition System, Product Requirements Document |
-| Version | 0.13 |
+| Version | 0.14 |
 | Licence of this document | CC BY 4.0 |
 
 ### Glossary
@@ -330,14 +330,14 @@ Sign models are trained on existing FinSL resources: the public CFinSL narrative
 
 The narratives' share of the 107,000 tokens is not published; by duration it is about a third. The corpus project recorded about 91 hours from 104 signers in total ([compendium](https://www.sign-lang.uni-hamburg.de/lr/compendium/corpus/cfinsl.html)); the remainder is not annotated or not published.
 
-### 8.2 Pretraining sources
+### 8.2 Sources from other sign languages
 
 | Dataset | Content | Licence | Use |
 | --- | --- | --- | --- |
 | Google Isolated Sign Language Recognition (Kaggle), from [PopSign ASL](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html) | 250 ASL signs from 47 signers, distributed as MediaPipe landmarks | CC BY 4.0, commercial use allowed ([PopSign ASL v1.0](https://signdata.cc.gatech.edu/view/datasets/popsign_v1_0/index.html)) | Pretraining the isolated-sign model |
-| [ASL Citizen](https://arxiv.org/abs/2304.05934v2) | 83,399 videos of 2,731 ASL signs from 52 signers | [Microsoft Research licence](https://www.microsoft.com/en-us/research/project/asl-citizen/dataset-license/): non-commercial research use; release of trained weights is not addressed | Not used: the licence does not say whether trained weights may be released. It is the source used in the Icelandic study |
+| [ASL Citizen](https://arxiv.org/abs/2304.05934v2) | 83,399 videos of 2,731 ASL signs from 52 signers | [Microsoft Research licence](https://www.microsoft.com/en-us/research/project/asl-citizen/dataset-license/): non-commercial research use, no redistribution of the data; trained weights are not addressed | A second training task of the isolated-sign model, as landmarks. Model cards of weights trained with it state its terms. It is the source used in the Icelandic study |
 
-The licence of each dataset shall allow release of weights trained on it. Landmark files produced with an earlier MediaPipe version shall be mapped to the landmark subset of FR-PRE-03 (section 9.3).
+Landmark files produced with an earlier MediaPipe version shall be mapped to the landmark subset of FR-PRE-03 (section 9.3).
 
 ### 8.3 Building the training set
 
@@ -539,7 +539,7 @@ The largest risks are that corpus data does not transfer to live isolated signs 
 | R5 | Fewer than 3 fluent signers are available for the live test set | Medium | High | Short recording sessions at the signer's own computer | Fewer than 3 at the M2 gate |
 | R6 | Pretraining on ASL helps less than in the Icelandic study | Medium | Medium | Compare with and without pretraining in the transfer-learning check; add other sign-language datasets | Gain under 5 points |
 | R7 | The minimum hardware cannot sustain 20 frames per second | Medium | Medium | Lighter backend configuration; raise the minimum hardware | Benchmark below NFR-PERF-02 |
-| R9 | Licences of pretraining datasets do not allow release of trained weights | Medium | Medium | Pretrain on the Kaggle data, whose licence allows it; other datasets only where the licence covers trained weights | Licence check |
+| R9 | The owner of a dataset whose licence does not address trained weights objects to released weights | Medium | Medium | Model cards name each such dataset and its terms; the model can be retrained without it, since the licence of the Kaggle data allows release | Notice from the rights holder |
 | R10 | Models are used for purposes they are not suited to, such as replacing an interpreter | Medium | Medium | Model cards state intended use and limits (NFR-PRIV-06); "unknown" below the threshold | Reports of such use |
 | R11 | Corpus data is copied, shared or kept beyond the terms | Low | High | Private storage; manifest entry for every clip; deletion when access ends | Any incident |
 | R12 | MediaPipe changes its API, models or licence | Low | Medium | Pinned versions; backend version declared per model bundle (FR-CAP-05) | New release |
