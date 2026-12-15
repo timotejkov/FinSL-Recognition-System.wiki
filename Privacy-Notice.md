@@ -1,6 +1,6 @@
 # Privacy Notice
 
-FinSL Recognition System · Version 1.4 · 2026-12-15
+FinSL Recognition System · Version 1.5 · 2026-12-15
 
 *Suomeksi alla.*
 
@@ -25,6 +25,7 @@ The project develops open-source software that recognises Finnish Sign Language 
 | Video and captions of people signing in Finnish, Finland-Swedish and Swedish Sign Language; only landmarks and captions are kept, and the videos are deleted after the landmarks are computed | Public YouTube videos named in the public video list of YouTube-SL-25 (Tanzer and Zhang 2024) | People shown in those videos |
 | Video of people making single signs of American Sign Language, used only on the controller's own computers | ASL Citizen (Desai et al. 2023), Microsoft Research, under the Microsoft Research License Terms for non-commercial research | Signers shown in the dataset |
 | Video of people making single signs of Russian Sign Language | Slovo (Kapitanov et al. 2023), SberDevices, under its public licence with attribution | Signers shown in the dataset |
+| Body, hand and face landmark coordinates of people making single signs of American Sign Language; landmark files only, no video; used to pretrain the sign model's starting weights | Google Isolated Sign Language Recognition (Kaggle asl-signs), from PopSign ASL v1.0; Georgia Institute of Technology, Rochester Institute of Technology, Google; CC BY 4.0 | Signers recorded in the dataset |
 | Video of people talking and gesturing in public lectures, political speeches and one clinical role-play interview, used as examples of people who are not signing | GESRes (Gesture Exploration and Synthesis Resource; Hensel, Cheng and Marsella 2025, Scientific Data, doi:10.1038/s41597-025-06020-6), OSF doi:10.17605/OSF.IO/9ZKFM, CC BY-NC-SA 4.0; only the videos the dataset licenses for reuse; only landmarks are derived, processed on the same computers | Speakers shown in those videos |
 | Body, hand and face landmark coordinates computed from that video | Derived by the project | The same signers |
 | Live test recordings: landmark points of the body, hands and face of volunteer fluent signers, recorded at a webcam while they make single signs shown to them; used only to test the accuracy of the recognition system, never to train models | Recorded by the project with each signer's consent, given on screen before the recording starts; no video or image is stored; each signer is identified by a code, not a name, and no list linking codes to names is kept | Signers who agree to take part |
@@ -41,7 +42,7 @@ Landmarks are not used to identify people and are therefore not processed as bio
 
 ## 5. Recipients and transfers
 
-Video is processed only on the controller's own computers in the European Union. Landmarks and annotations derived from the public sources in section 3 (every row except ASL Citizen, the live test recordings and the letter samples) may also be analysed in a private cloud workspace that a service provider (Anthropic) operates for the controller; they are not shared with anyone else and are not published. ASL Citizen data, live test recordings and letter samples are processed only on the controller's own computers in the European Union and are not transferred outside the EU or EEA. Published software and trained model files contain no video and no landmarks from the corpus, the dictionaries, the test recordings or the letter samples. The letter recognition model trained on letter samples is published.
+Video is processed only on the controller's own computers in the European Union. Landmarks and annotations derived from the public sources in section 3 (every row except ASL Citizen, the live test recordings and the letter samples) may also be analysed in a private cloud workspace that a service provider (Anthropic) operates for the controller; they are not shared with anyone else and are not published. Model training may also run on rented GPU servers of Modal Labs, Inc. (modal.com); only landmark coordinates and annotations from those public sources, and model weights, are sent there. Video, ASL Citizen data, live test recordings, letter samples and demo sessions are never sent there. ASL Citizen data, live test recordings and letter samples are processed only on the controller's own computers in the European Union and are not transferred outside the EU or EEA. Published software and trained model files contain no video and no landmarks from the corpus, the dictionaries, the test recordings or the letter samples. The letter recognition model trained on letter samples is published.
 
 ## 6. Retention
 
@@ -61,7 +62,7 @@ Changes to this notice are published on this page with a new version number and 
 
 # Tietosuojailmoitus
 
-FinSL Recognition System · Versio 1.4 · 15.12.2026
+FinSL Recognition System · Versio 1.5 · 15.12.2026
 
 Tässä ilmoituksessa kerrotaan, miten FinSL Recognition System -hanke käsittelee viittomakielisessä videossa olevia henkilötietoja EU:n yleisen tietosuoja-asetuksen 13 ja 14 artiklan mukaisesti.
 
@@ -84,6 +85,7 @@ Hanke kehittää avoimen lähdekoodin ohjelmistoa, joka tunnistaa suomalaisen vi
 | Video ja tekstitykset ihmisistä, jotka viittovat suomalaista, suomenruotsalaista tai ruotsalaista viittomakieltä; vain maamerkit ja tekstitykset säilytetään, ja videot poistetaan maamerkkien laskemisen jälkeen | Julkiset YouTube-videot, jotka on nimetty YouTube-SL-25-aineiston julkisessa videoluettelossa (Tanzer ja Zhang 2024) | Videoissa esiintyvät henkilöt |
 | Video amerikkalaisen viittomakielen yksittäisiä viittomia viittovista ihmisistä; käsitellään vain rekisterinpitäjän omilla tietokoneilla | ASL Citizen (Desai ym. 2023), Microsoft Research, Microsoft Research License Terms -ehtojen mukaisesti ei-kaupalliseen tutkimukseen | Aineistossa esiintyvät viittojat |
 | Video venäläisen viittomakielen yksittäisiä viittomia viittovista ihmisistä | Slovo (Kapitanov ym. 2023), SberDevices, sen julkisen lisenssin mukaisesti nimeä mainiten | Aineistossa esiintyvät viittojat |
+| Amerikkalaisen viittomakielen yksittäisiä viittomia viittovien ihmisten kehon, käsien ja kasvojen maamerkkikoordinaatit; vain maamerkkitiedostot, ei videota; käytetään viittomamallin lähtöpainojen esikouluttamiseen | Google Isolated Sign Language Recognition (Kaggle asl-signs), PopSign ASL v1.0 -aineistosta; Georgia Institute of Technology, Rochester Institute of Technology, Google; CC BY 4.0 | Aineistoon tallennetut viittojat |
 | Julkisten luentojen, poliittisten puheiden ja yhden kliinisen roolipelihaastattelun video puhuvista ja elehtivistä ihmisistä; käytetään esimerkkeinä ihmisistä, jotka eivät viito | GESRes (Gesture Exploration and Synthesis Resource; Hensel, Cheng ja Marsella 2025, Scientific Data, doi:10.1038/s41597-025-06020-6), OSF doi:10.17605/OSF.IO/9ZKFM, CC BY-NC-SA 4.0; vain videot, joiden uudelleenkäytön aineisto lisensoi; niistä johdetaan vain maamerkit, käsittely samoilla tietokoneilla | Videoissa esiintyvät puhujat |
 | Videosta lasketut kehon, käsien ja kasvojen maamerkkikoordinaatit | Hankkeen johtamat tiedot | Samat viittojat |
 | Testitallenteet: vapaaehtoisten sujuvasti viittovien henkilöiden kehon, käsien ja kasvojen maamerkkipisteet, jotka tallennetaan verkkokameralla heidän viittoessaan heille näytettyjä yksittäisiä viittomia; käytetään vain tunnistusjärjestelmän tarkkuuden testaamiseen, ei koskaan mallien kouluttamiseen | Hankkeen tallentamat, kunkin viittojan näytöllä ennen tallennuksen alkua antamalla suostumuksella; videota tai kuvaa ei tallenneta; viittoja tunnistetaan koodilla, ei nimellä, eikä koodeja nimiin yhdistävää luetteloa pidetä | Osallistumaan suostuneet viittojat |
@@ -100,7 +102,7 @@ Maamerkkejä ei käytetä henkilöiden tunnistamiseen, joten niitä ei käsitell
 
 ## 5. Vastaanottajat ja siirrot
 
-Videota käsitellään vain rekisterinpitäjän omilla tietokoneilla Euroopan unionissa. Kohdan 3 julkisista lähteistä (kaikki rivit paitsi ASL Citizen, testitallenteet ja kirjainnäytteet) johdettuja maamerkkejä ja annotaatioita voidaan lisäksi analysoida yksityisessä pilvityötilassa, jota palveluntarjoaja (Anthropic) ylläpitää rekisterinpitäjän lukuun; niitä ei luovuteta muille eikä julkaista. ASL Citizen -aineistoa, testitallenteita ja kirjainnäytteitä käsitellään vain rekisterinpitäjän omilla tietokoneilla Euroopan unionissa, eikä niitä siirretä EU:n tai ETA:n ulkopuolelle. Julkaistu ohjelmisto ja koulutetut mallitiedostot eivät sisällä korpuksen, sanakirjojen, testitallenteiden tai kirjainnäytteiden videota eikä maamerkkejä. Kirjainnäytteillä koulutettu kirjaintunnistusmalli julkaistaan.
+Videota käsitellään vain rekisterinpitäjän omilla tietokoneilla Euroopan unionissa. Kohdan 3 julkisista lähteistä (kaikki rivit paitsi ASL Citizen, testitallenteet ja kirjainnäytteet) johdettuja maamerkkejä ja annotaatioita voidaan lisäksi analysoida yksityisessä pilvityötilassa, jota palveluntarjoaja (Anthropic) ylläpitää rekisterinpitäjän lukuun; niitä ei luovuteta muille eikä julkaista. Malleja voidaan lisäksi kouluttaa Modal Labs, Inc:n (modal.com) vuokratuilla GPU-palvelimilla; sinne lähetetään vain näistä julkisista lähteistä johdettuja maamerkkikoordinaatteja ja annotaatioita sekä mallien painoja. Videota, ASL Citizen -aineistoa, testitallenteita, kirjainnäytteitä ja demoistuntoja ei koskaan lähetetä sinne. ASL Citizen -aineistoa, testitallenteita ja kirjainnäytteitä käsitellään vain rekisterinpitäjän omilla tietokoneilla Euroopan unionissa, eikä niitä siirretä EU:n tai ETA:n ulkopuolelle. Julkaistu ohjelmisto ja koulutetut mallitiedostot eivät sisällä korpuksen, sanakirjojen, testitallenteiden tai kirjainnäytteiden videota eikä maamerkkejä. Kirjainnäytteillä koulutettu kirjaintunnistusmalli julkaistaan.
 
 ## 6. Säilytysaika
 
